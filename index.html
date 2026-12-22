@@ -31,6 +31,42 @@
 <meta name="twitter:image" content="https://compademate.vercel.app/assets/og-image.jpg">
 <script src="./tienda-datos.js"></script>
 <script src="./support.js"></script>
+<!-- Intro del termo y el mate (carpeta /intro). Se ve una vez por visita; ?intro=1 la repite. -->
+<style>
+html.intro-espera{background:#0C0B09}
+html.intro-espera::after{content:"";position:fixed;inset:0;z-index:90;background:#0C0B09;pointer-events:none}
+html.intro-espera #inicio *{animation-play-state:paused!important}
+#intro-mate{position:fixed;inset:0;z-index:100;overflow:hidden}
+#intro-mate canvas{display:block;width:100%;height:100%}
+#intro-mate button{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));min-height:44px;padding:0 22px;border-radius:999px;border:1px solid rgba(244,236,223,.45);background:rgba(12,11,9,.45);color:#F4ECDF;font:600 15px 'Hanken Grotesk',system-ui,sans-serif;cursor:pointer;transition:opacity .2s}
+#intro-mate button:hover{background:#F4ECDF;color:#0C0B09}
+#intro-mate.abriendo{pointer-events:none}
+#intro-mate.abriendo button{opacity:0}
+</style>
+<script>
+(function () {
+  var d = document.documentElement, clave = 'companero-de-ronda-intro', repetir = /[?&]intro=1/.test(location.search), vista = false;
+  try { vista = !!sessionStorage.getItem(clave); } catch (e) {}
+  if (!repetir && (vista || location.hash.length > 1 || matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  d.classList.add('intro-espera');
+  var reloj, tope;
+  window.__finIntro = function () {
+    clearTimeout(reloj); clearTimeout(tope); d.classList.remove('intro-espera');
+    var capa = document.getElementById('intro-mate'); if (capa) capa.remove();
+    try { sessionStorage.setItem(clave, '1'); } catch (e) {}
+  };
+  // Si en 6 segundos no cargó, se muestra la página igual
+  var vencio = false;
+  reloj = setTimeout(function () { if (!d.classList.contains('intro-lista')) { vencio = true; window.__finIntro(); } }, 6000);
+  // Red de seguridad: pase lo que pase adentro de la animación, nunca bloquear el scroll más de 10s
+  tope = setTimeout(window.__finIntro, 10000);
+  var cargar = function (src, sigue) { var s = document.createElement('script'); s.src = src; s.onload = sigue; s.onerror = window.__finIntro; document.head.appendChild(s); };
+  cargar('./intro/three-mini.js', function () {
+    var va = function () { if (!vencio) cargar('./intro/intro-mate.js'); };
+    document.body ? va() : document.addEventListener('DOMContentLoaded', va);
+  });
+})();
+</script>
 </head>
 <body>
 <x-dc>
