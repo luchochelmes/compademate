@@ -38,7 +38,7 @@
       return { num, fecha: ahora - horas * h, estado, ejemplo: true, cliente: { nombre, tel: '', entrega: 'envio', direccion: 'Dirección de ejemplo', localidad, provincia: '', nota: '' }, items, total: items.reduce((a, i) => a + i.precio * i.cant, 0) };
     });
   }
-  const inicial = () => { const prods = productos(); return { rev: 1, proximo: 1009, productos: prods, pedidos: pedidosDeEjemplo(prods), ofertas: [], ajustes: { whatsapp: '', envioGratis: 0, aviso: '' } }; };
+  const inicial = () => { const prods = productos(); return { rev: 1, proximo: 1009, productos: prods, pedidos: pedidosDeEjemplo(prods), ofertas: [], ajustes: { whatsapp: '5493516159285', envioGratis: 0, aviso: '' } }; };
 
   let memoria = null, texto = null;
   const oyentes = new Set();
