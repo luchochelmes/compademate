@@ -28,7 +28,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #A9825A;outline-offset:2px}
 h1,h2,h3{font-family:'Instrument Serif',serif;font-weight:400;line-height:1.05;margin:0}
-.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+html{height:100%}
+body{min-height:100%}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);align-items:stretch;min-height:100vh;min-height:100dvh}
 .lado{background:#0C0B09;color:#F4ECDF;padding:24px 16px;display:flex;flex-direction:column;gap:24px}
 .lado nav{display:flex;flex-direction:column;gap:4px}
 .lado nav button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;padding:0 16px;border:0;border-radius:12px;background:transparent;color:#F4ECDF;font-weight:500;text-align:left}
@@ -196,6 +198,31 @@ h1,h2,h3{font-family:'Instrument Serif',serif;font-weight:400;line-height:1.05;m
       </section>
     </sc-if>
 
+    <sc-if value="{{ vOfertas }}" hint-placeholder-val="{{ false }}">
+      <section data-screen-label="Ofertas" style="max-width:760px">
+        <h1 style="font-size:clamp(38px,4.4vw,56px);margin-bottom:10px">Ofertas</h1>
+        <p style="color:#5A4D44;margin:0 0 28px">Las ofertas activas aparecen en un cartel al entrar a la tienda.</p>
+        <div style="background:#FBF6EE;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:16px;margin-bottom:32px">
+          <h2 style="font-size:24px">Nueva oferta</h2>
+          <label class="et">Título<input id="of-titulo" class="in" value="{{ nf.titulo }}" onChange="{{ nfTitulo }}" placeholder="Ej: 20% OFF en yerbas"></label>
+          <label class="et">Descripción<textarea class="in" rows="2" value="{{ nf.desc }}" onChange="{{ nfDesc }}" placeholder="Contanos los detalles de la promoción" style="resize:vertical"></textarea></label>
+          <sc-if value="{{ nfError }}" hint-placeholder-val="{{ false }}"><div role="alert" style="color:#9A2B12;font-size:15px">{{ nfError }}</div></sc-if>
+          <button class="btn pri" onClick="{{ agregarOferta }}" style="align-self:flex-start">Agregar oferta</button>
+        </div>
+        <sc-for list="{{ ofertas }}" as="o" hint-placeholder-count="2">
+          <div style="display:flex;align-items:flex-start;gap:16px;padding:18px 0;border-bottom:1px solid rgba(106,79,53,.2)">
+            <button class="sw" role="switch" aria-checked="{{ o.activa }}" aria-label="{{ o.lActiva }}" onClick="{{ o.toggle }}" style="margin-top:4px;flex-shrink:0"></button>
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:700;font-size:18px">{{ o.titulo }}</div>
+              <sc-if value="{{ o.hayDesc }}" hint-placeholder-val="{{ false }}"><div style="color:#5A4D44;margin-top:4px">{{ o.desc }}</div></sc-if>
+            </div>
+            <button class="btn peligro" onClick="{{ o.borrar }}" aria-label="{{ o.lBorrar }}" style="flex-shrink:0">Borrar</button>
+          </div>
+        </sc-for>
+        <sc-if value="{{ sinOfertas }}" hint-placeholder-val="{{ true }}"><p style="color:#5A4D44;padding:20px 0">Todavía no cargaste ninguna oferta.</p></sc-if>
+      </section>
+    </sc-if>
+
     <sc-if value="{{ vAjustes }}" hint-placeholder-val="{{ false }}">
       <section data-screen-label="Ajustes" style="max-width:620px">
         <h1 style="font-size:clamp(38px,4.4vw,56px);margin-bottom:28px">Ajustes de la tienda</h1>
@@ -252,7 +279,7 @@ const cuando = t => {
 };
 
 class Component extends DCLogic {
-  state = { vista: 'resumen', datos: T.leer(), filtro: 'Todos', sel: null, qPed: '', qProd: '', cat: '', borrador: {}, form: null, fError: '', confirmar: false, toast: '', toastNum: null, ajustes: null, ajError: '' };
+  state = { vista: 'resumen', datos: T.leer(), filtro: 'Todos', sel: null, qPed: '', qProd: '', cat: '', borrador: {}, form: null, fError: '', confirmar: false, toast: '', toastNum: null, ajustes: null, ajError: '', nf: { titulo: '', desc: '' }, nfError: '' };
   formRef = React.createRef();
   componentDidMount() {
     this._max = Math.max(0, ...this.state.datos.pedidos.map(o => o.num));
@@ -280,7 +307,13 @@ class Component extends DCLogic {
   }
   avisar(toast, toastNum = null, ms = 3500) { this.setState({ toast, toastNum }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '', toastNum: null }), ms); }
   guardarEn(fn, msg) { const r = T.cambiar(fn); this.avisar(r.ok ? msg : 'No se pudo guardar: las fotos ocupan demasiado espacio.'); return r.ok; }
-  ir(vista) { this.setState({ vista, ajustes: null, ajError: '' }); window.scrollTo(0, 0); }
+  ir(vista) { this.setState({ vista, ajustes: null, ajError: '', nfError: '' }); window.scrollTo(0, 0); }
+  agregarOferta() {
+    const nf = this.state.nf;
+    if (!nf.titulo.trim()) { this.setState({ nfError: 'Falta el título de la oferta.' }); document.getElementById('of-titulo').focus(); return; }
+    const o = { id: 'o' + Date.now().toString(36), titulo: nf.titulo.trim(), desc: nf.desc.trim(), activa: true };
+    if (this.guardarEn(d => { d.ofertas = d.ofertas || []; d.ofertas.unshift(o); }, 'Oferta agregada. Ya se ve en la tienda.')) this.setState({ nf: { titulo: '', desc: '' }, nfError: '' });
+  }
   abrirPedido(n) {
     this.setState({ vista: 'pedidos', sel: n, filtro: this.state.vista === 'pedidos' ? this.state.filtro : 'Todos', qPed: this.state.vista === 'pedidos' ? this.state.qPed : '', toast: '', toastNum: null },
       () => { const d = document.getElementById('detalle'); if (d && window.innerWidth <= 1080) { d.scrollIntoView({ block: 'start' }); d.focus({ preventScroll: true }); } });
@@ -321,7 +354,8 @@ class Component extends DCLogic {
   }
 
   renderVals() {
-    const s = this.state, { pedidos, productos, ajustes } = s.datos;
+    const s = this.state, { pedidos, productos, ajustes, ofertas: ofertasData } = s.datos;
+    const nf = s.nf, setNf = k => e => this.setState(st => ({ nf: { ...st.nf, [k]: e.target.value }, nfError: '' }));
     const vista = o => ({
       ...o, numTxt: '#' + o.num, nombre: o.cliente.nombre, cuando: [cuando(o.fecha), o.cliente.localidad].filter(Boolean).join(' · '), totalFmt: fmt(o.total),
       bg: COLOR[o.estado][0], fg: COLOR[o.estado][1], abrir: () => this.abrirPedido(o.num), sel: s.sel === o.num, fondo: s.sel === o.num ? '#EBDFCB' : undefined,
@@ -345,8 +379,8 @@ class Component extends DCLogic {
     const editarBorr = (p, k) => e => { const v = num(e.target.value); this.setState(st => ({ borrador: { ...st.borrador, [p.id]: { ...st.borrador[p.id], [k]: v } } })); };
     const alternar = (p, k, si, no) => () => this.guardarEn(x => { const q = x.productos.find(y => y.id === p.id); if (q) q[k] = !q[k]; }, p[k] ? no : si);
     return {
-      menu: [['resumen', 'Resumen'], ['pedidos', 'Pedidos'], ['productos', 'Productos'], ['ajustes', 'Ajustes']].map(([id, label]) => ({ label, ir: () => this.ir(id), actual: s.vista === id ? 'page' : undefined, hay: id === 'pedidos' && nuevos > 0, n: nuevos })),
-      vResumen: s.vista === 'resumen', vPedidos: s.vista === 'pedidos', vProductos: s.vista === 'productos', vAjustes: s.vista === 'ajustes',
+      menu: [['resumen', 'Resumen'], ['pedidos', 'Pedidos'], ['productos', 'Productos'], ['ofertas', 'Ofertas'], ['ajustes', 'Ajustes']].map(([id, label]) => ({ label, ir: () => this.ir(id), actual: s.vista === id ? 'page' : undefined, hay: id === 'pedidos' && nuevos > 0, n: nuevos })),
+      vResumen: s.vista === 'resumen', vPedidos: s.vista === 'pedidos', vProductos: s.vista === 'productos', vOfertas: s.vista === 'ofertas', vAjustes: s.vista === 'ajustes',
       hayEjemplos: pedidos.some(o => o.ejemplo), borrarEjemplos: () => { this.guardarEn(x => { x.pedidos = x.pedidos.filter(o => !o.ejemplo); }, 'Pedidos de ejemplo borrados.'); },
       saludo: nuevos ? `Tenés ${nuevos} ${nuevos === 1 ? 'pedido nuevo' : 'pedidos nuevos'}` : 'Estás al día con los pedidos',
       cifras: [{ label: 'Ventas de la semana', valor: fmt(ventas) }, { label: 'Pedidos de la semana', valor: semana.length }, { label: 'Compra promedio', valor: semana.length ? fmt(ventas / semana.length) : '–' }, { label: 'Productos por reponer', valor: bajos.length }],
@@ -371,6 +405,13 @@ class Component extends DCLogic {
         vis: p.visible ? 'true' : 'false', des: p.destacado ? 'true' : 'false', togVis: alternar(p, 'visible', 'Ya se ve en la tienda.', 'Producto oculto en la tienda.'), togDes: alternar(p, 'destacado', 'Agregado a los destacados.', 'Quitado de los destacados.'), editar: () => this.abrirForm(p),
         lPrecio: 'Precio de ' + p.nombre, lStock: 'Stock de ' + p.nombre, lVis: p.nombre + ' visible en la tienda', lDes: p.nombre + ' destacado', lEditar: 'Editar ' + p.nombre,
       }; }),
+      nf, nfTitulo: setNf('titulo'), nfDesc: setNf('desc'), nfError: s.nfError, agregarOferta: () => this.agregarOferta(),
+      ofertas: (ofertasData || []).map(o => ({
+        ...o, hayDesc: !!o.desc, lActiva: (o.activa ? 'Desactivar' : 'Activar') + ' ' + o.titulo, lBorrar: 'Borrar oferta ' + o.titulo,
+        toggle: () => this.guardarEn(d => { const x = (d.ofertas || []).find(y => y.id === o.id); if (x) x.activa = !x.activa; }, o.activa ? 'Oferta desactivada.' : 'Oferta activada.'),
+        borrar: () => this.guardarEn(d => { d.ofertas = (d.ofertas || []).filter(y => y.id !== o.id); }, 'Oferta borrada.'),
+      })),
+      sinOfertas: !(ofertasData || []).length,
       aj, ajWa: setA('whatsapp'), ajEnvio: setA('envioGratis', true), ajAviso: setA('aviso'), ajError: s.ajError,
       guardarAjustes: () => {
         const w = aj.whatsapp.replace(/\D/g, '');

@@ -38,7 +38,7 @@
       return { num, fecha: ahora - horas * h, estado, ejemplo: true, cliente: { nombre, tel: '', entrega: 'envio', direccion: 'Dirección de ejemplo', localidad, provincia: '', nota: '' }, items, total: items.reduce((a, i) => a + i.precio * i.cant, 0) };
     });
   }
-  const inicial = () => { const prods = productos(); return { rev: 1, proximo: 1009, productos: prods, pedidos: pedidosDeEjemplo(prods), ajustes: { whatsapp: '', envioGratis: 0, aviso: '' } }; };
+  const inicial = () => { const prods = productos(); return { rev: 1, proximo: 1009, productos: prods, pedidos: pedidosDeEjemplo(prods), ofertas: [], ajustes: { whatsapp: '', envioGratis: 0, aviso: '' } }; };
 
   let memoria = null, texto = null;
   const oyentes = new Set();
@@ -46,7 +46,7 @@
     let t = null;
     try { t = localStorage.getItem(CLAVE); } catch (e) { return memoria || (memoria = inicial()); }
     if (t && t === texto && memoria) return memoria;
-    if (t) { try { const d = JSON.parse(t); if (d && Array.isArray(d.productos) && Array.isArray(d.pedidos) && d.ajustes) { memoria = d; texto = t; return d; } } catch (e) {} }
+    if (t) { try { const d = JSON.parse(t); if (d && Array.isArray(d.productos) && Array.isArray(d.pedidos) && d.ajustes) { if (!Array.isArray(d.ofertas)) d.ofertas = []; memoria = d; texto = t; return d; } } catch (e) {} }
     if (!memoria) memoria = inicial();
     escribir(memoria);
     return memoria;
