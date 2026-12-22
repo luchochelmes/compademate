@@ -3,6 +3,7 @@
  * Para la versión real, reemplazar leer/cambiar/suscribir por llamadas a la API; el resto de las páginas no cambia. */
 (function () {
   const CLAVE = 'companero-de-ronda-datos-v1';
+  const WHATSAPP = '5493516159285';
   const ESTADOS = ['Nuevo', 'Confirmado', 'Enviado', 'Entregado', 'Cancelado'];
   const CATEGORIAS = ['Mates', 'Bombillas', 'Yerbas'];
   const P = (id, cat, nombre, desc, precio, stock, img, destacado) => ({ id, cat, nombre, desc, precio, stock, img: img || '', destacado: !!destacado, visible: true });
@@ -38,7 +39,7 @@
       return { num, fecha: ahora - horas * h, estado, ejemplo: true, cliente: { nombre, tel: '', entrega: 'envio', direccion: 'Dirección de ejemplo', localidad, provincia: '', nota: '' }, items, total: items.reduce((a, i) => a + i.precio * i.cant, 0) };
     });
   }
-  const inicial = () => { const prods = productos(); return { rev: 1, proximo: 1009, productos: prods, pedidos: pedidosDeEjemplo(prods), ofertas: [], ajustes: { whatsapp: '5493516159285', envioGratis: 0, aviso: '' } }; };
+  const inicial = () => { const prods = productos(); return { rev: 1, proximo: 1009, productos: prods, pedidos: pedidosDeEjemplo(prods), ofertas: [], ajustes: { whatsapp: WHATSAPP, envioGratis: 0, aviso: '' } }; };
 
   let memoria = null, texto = null;
   const oyentes = new Set();
@@ -46,7 +47,7 @@
     let t = null;
     try { t = localStorage.getItem(CLAVE); } catch (e) { return memoria || (memoria = inicial()); }
     if (t && t === texto && memoria) return memoria;
-    if (t) { try { const d = JSON.parse(t); if (d && Array.isArray(d.productos) && Array.isArray(d.pedidos) && d.ajustes) { if (!Array.isArray(d.ofertas)) d.ofertas = []; memoria = d; texto = t; return d; } } catch (e) {} }
+    if (t) { try { const d = JSON.parse(t); if (d && Array.isArray(d.productos) && Array.isArray(d.pedidos) && d.ajustes) { if (!Array.isArray(d.ofertas)) d.ofertas = []; if (!d.ajustes.whatsapp) d.ajustes.whatsapp = WHATSAPP; memoria = d; texto = t; return d; } } catch (e) {} }
     if (!memoria) memoria = inicial();
     escribir(memoria);
     return memoria;
