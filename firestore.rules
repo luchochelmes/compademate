@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Prototipo sin login: la landing y el backoffice leen/escriben este
+    // único documento compartido. Todo lo demás queda cerrado por defecto.
+    match /tienda/datos {
+      allow read, write: if true;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

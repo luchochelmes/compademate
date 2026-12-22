@@ -1,11 +1,24 @@
-/* Datos compartidos entre la tienda y el backoffice (prototipo de diseño).
- * Guarda todo en el navegador (localStorage) y avisa a las otras páginas abiertas cuando algo cambia.
- * Para la versión real, reemplazar leer/cambiar/suscribir por llamadas a la API; el resto de las páginas no cambia. */
+/* Datos compartidos entre la tienda y el backoffice.
+ * Fuente de verdad: un único documento de Firestore (tienda/datos), con
+ * sincronización en tiempo real entre todos los que tengan la página abierta.
+ * localStorage queda solo como caché para el primer dibujo (mientras Firestore
+ * conecta) y como respaldo si falla la red.
+ * API pública sin cambios respecto a la versión anterior (leer/cambiar/
+ * suscribir/crearPedido/cambiarEstado), así que el resto de las páginas no
+ * necesita tocarse. */
 (function () {
   const CLAVE = 'companero-de-ronda-datos-v1';
   const WHATSAPP = '5493516159285';
   const ESTADOS = ['Nuevo', 'Confirmado', 'Enviado', 'Entregado', 'Cancelado'];
   const CATEGORIAS = ['Mates', 'Bombillas', 'Yerbas'];
+  const FIREBASE_CONFIG = {
+    apiKey: 'AIzaSyASXBfG6ytuWAoO0N3tkP8obDYa4lXWl5g',
+    authDomain: 'compademate.firebaseapp.com',
+    projectId: 'compademate',
+    storageBucket: 'compademate.firebasestorage.app',
+    messagingSenderId: '389430593792',
+    appId: '1:389430593792:web:1f103cd5412e30ae4f0be5',
+  };
   const P = (id, cat, nombre, desc, precio, stock, img, destacado) => ({ id, cat, nombre, desc, precio, stock, img: img || '', destacado: !!destacado, visible: true });
   const productos = () => [
     P('linea-f', 'Mates', 'Mate Línea F', 'Calabaza forrada en cuero negro, virola cincelada y base de cuero.', 52000, 8, 'assets/linea-f.jpg', true),
@@ -40,41 +53,68 @@
     });
   }
   const inicial = () => { const prods = productos(); return { rev: 1, proximo: 1009, productos: prods, pedidos: pedidosDeEjemplo(prods), ofertas: [], ajustes: { whatsapp: WHATSAPP, envioGratis: 0, aviso: '' } }; };
+  const sanear = d => {
+    if (!d || !Array.isArray(d.productos) || !Array.isArray(d.pedidos) || !d.ajustes) return inicial();
+    if (!Array.isArray(d.ofertas)) d.ofertas = [];
+    if (!d.ajustes.whatsapp) d.ajustes.whatsapp = WHATSAPP;
+    return d;
+  };
 
-  let memoria = null, texto = null;
+  // Caché local: lo que se vio por última vez, para no arrancar en blanco
+  // mientras Firestore conecta (o si la red falla).
+  let memoria = null;
+  try { memoria = sanear(JSON.parse(localStorage.getItem(CLAVE))); } catch (e) {}
+  if (!memoria) memoria = inicial();
+
   const oyentes = new Set();
-  function leer() {
-    let t = null;
-    try { t = localStorage.getItem(CLAVE); } catch (e) { return memoria || (memoria = inicial()); }
-    if (t && t === texto && memoria) return memoria;
-    if (t) { try { const d = JSON.parse(t); if (d && Array.isArray(d.productos) && Array.isArray(d.pedidos) && d.ajustes) { if (!Array.isArray(d.ofertas)) d.ofertas = []; if (!d.ajustes.whatsapp) d.ajustes.whatsapp = WHATSAPP; memoria = d; texto = t; return d; } } catch (e) {} }
-    if (!memoria) memoria = inicial();
-    escribir(memoria);
-    return memoria;
-  }
-  function escribir(d) {
-    const t = JSON.stringify(d);
-    try { localStorage.setItem(CLAVE, t); texto = t; return true; } catch (e) { return false; }
-  }
-  /* fn recibe una copia y la modifica; devuelve false si no entró en el almacenamiento del navegador */
+  function leer() { return memoria; }
+  function guardarCache(d) { try { localStorage.setItem(CLAVE, JSON.stringify(d)); } catch (e) {} }
+  function avisar() { oyentes.forEach(f => f(memoria)); }
+
+  // Conexión a Firestore: un único documento compartido por la tienda y el
+  // backoffice. setDocRemoto queda null hasta que el SDK termina de cargar;
+  // los cambios hechos antes de eso se guardan igual en memoria/caché local
+  // y se sincronizan apenas la conexión está lista.
+  let setDocRemoto = null;
+  (async () => {
+    try {
+      const [{ initializeApp }, { getFirestore, doc, onSnapshot, setDoc }] = await Promise.all([
+        import('https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js'),
+      ]);
+      const app = initializeApp(FIREBASE_CONFIG);
+      const db = getFirestore(app);
+      const ref = doc(db, 'tienda', 'datos');
+      setDocRemoto = d => setDoc(ref, d).catch(() => {});
+      onSnapshot(ref, snap => {
+        if (snap.exists()) {
+          memoria = sanear(snap.data());
+        } else {
+          memoria = inicial();
+          setDocRemoto(memoria);
+        }
+        guardarCache(memoria);
+        avisar();
+      }, () => { /* sin conexión: seguimos con la caché local */ });
+    } catch (e) { /* el SDK no cargó (sin red, bloqueado, etc.): modo solo-local */ }
+  })();
+
+  /* fn recibe una copia de los datos y la modifica; el cambio se ve al
+   * instante en esta pestaña y se sincroniza en segundo plano con Firestore,
+   * que a su vez empuja el mismo cambio a cualquier otra pestaña abierta. */
   function cambiar(fn) {
     const d = JSON.parse(JSON.stringify(leer()));
     const r = fn(d); d.rev = (d.rev || 0) + 1;
-    const previa = memoria; memoria = d;
-    const ok = escribir(d);
-    if (!ok) { let hay = true; try { localStorage.getItem(CLAVE); } catch (e) { hay = false; } if (hay && texto) { memoria = previa; return { ok: false }; } }
+    memoria = d;
+    guardarCache(d);
     avisar();
+    if (setDocRemoto) setDocRemoto(d);
     return { ok: true, valor: r };
   }
-  let ultima = null;
-  function avisar() { const d = leer(); ultima = d.rev; oyentes.forEach(f => f(d)); }
-  function revisar() { const d = leer(); if (d.rev !== ultima) avisar(); }
-  window.addEventListener('storage', e => { if (e.key === CLAVE || e.key === null) revisar(); });
-  setInterval(revisar, 1500);
 
   window.Tienda = {
     ESTADOS, CATEGORIAS, leer, cambiar,
-    suscribir(f) { oyentes.add(f); ultima = leer().rev; return () => oyentes.delete(f); },
+    suscribir(f) { oyentes.add(f); return () => oyentes.delete(f); },
     fmt: n => '$' + Math.round(n || 0).toLocaleString('es-AR'),
     crearPedido(cliente, cantidades) {
       return cambiar(d => {
