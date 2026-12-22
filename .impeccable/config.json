@@ -1,0 +1,68 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "instrument serif",
+        "createdAt": "2026-12-22T16:15:51.771Z",
+        "reason": "Instrument Serif es la tipografía de marca de Compañero de Ronda, usada en todo el sitio (logo, headlines, precios) desde antes de esta sesión"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-22T16:15:52.044Z",
+        "reason": "Instancias son fondos full-bleed (hero) o cajas de imagen/ícono con contenido centrado (place-items:center) en caja mucho mayor que el texto, no texto pegado al borde"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "admin/index.html"
+        ],
+        "createdAt": "2026-12-22T16:15:52.183Z",
+        "reason": "Mismos contenedores de thumbnail de producto (56x56 / 120x120) con texto 'Sin foto' centrado, no pegado al borde"
+      },
+      {
+        "rule": "hero-eyebrow-chip",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-22T16:15:52.328Z",
+        "reason": "Patrón de kicker uppercase ya era parte del diseño exportado antes de esta sesión, usado de forma consistente en todo el sitio"
+      },
+      {
+        "rule": "kicker-above-heading",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-22T16:15:52.479Z",
+        "reason": "Mismo patrón de kicker uppercase consistente en las 4 secciones del sitio (hero, productos, nosotros, reseñas), diseño pre-existente"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-22T16:16:35.696Z",
+        "reason": "El crema (#F4ECDF) es el color de fondo de marca de Compañero de Ronda"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "admin/index.html"
+        ],
+        "createdAt": "2026-12-22T16:16:35.843Z",
+        "reason": "Mismo color de marca en el backoffice"
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Compañero de Ronda",
+  "short_name": "Comp. de Ronda",
+  "description": "Mates, bombillas y yerbas seleccionados. Mates que unen.",
+  "icons": [
+    { "src": "/assets/favicon/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/favicon/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "theme_color": "#0C0B09",
+  "background_color": "#F4ECDF",
+  "display": "standalone",
+  "start_url": "/"
+}
