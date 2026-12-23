@@ -98,6 +98,9 @@ article:hover .art-cat[data-cat="Yerbas"]::after{opacity:1;background-image:radi
 @keyframes art-brillo{from{background-position:-120% -120%}to{background-position:120% 120%}}
 @keyframes art-hojas{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 .guarda-strip{transition:clip-path 1.1s cubic-bezier(.2,.8,.2,1)}
+.armar-swatch{transition:box-shadow .2s}
+.armar-swatch.on{box-shadow:0 0 0 3px #EBDFCB,0 0 0 5px #6A4F35}
+.armar-swatch:focus-visible{outline:2px solid #6A4F35;outline-offset:3px}
 .agua-viva{position:absolute;left:0;right:0;bottom:0;height:40%;pointer-events:none;opacity:.22;mix-blend-mode:screen;filter:blur(7px);background-repeat:no-repeat;background-image:radial-gradient(90px 30px at 10% 65%,#bfe8ff,transparent 70%),radial-gradient(120px 36px at 42% 28%,#bfe8ff,transparent 70%),radial-gradient(80px 28px at 72% 72%,#bfe8ff,transparent 70%),radial-gradient(100px 32px at 92% 22%,#bfe8ff,transparent 70%);animation:agua-viva-mov 11s ease-in-out infinite alternate}
 @keyframes agua-viva-mov{0%{background-position:0 0,0 0,0 0,0 0}50%{background-position:3% 5%,-3% -4%,4% -3%,-4% 4%}100%{background-position:-3% -3%,4% 4%,-4% 3%,3% -4%}}
 #wa-flotante{transition:transform .3s,opacity .3s,visibility .3s}
@@ -207,6 +210,7 @@ input::placeholder{color:#857467}
     </div>
     <nav style="display:flex;align-items:center;gap:24px;font-size:15px;font-weight:500;flex-shrink:0;position:relative">
       <a class="nav-l" href="#productos" style="color:#0C0B09">Productos</a>
+      <a class="nav-l" href="#armar" style="color:#0C0B09">Armá tu mate</a>
       <a class="nav-l" href="#quienes" style="color:#0C0B09">Quiénes somos</a>
       <sc-if value="{{ hayResenas }}" hint-placeholder-val="{{ false }}"><a class="nav-l" href="#resenas" style="color:#0C0B09">Reseñas</a></sc-if>
       <button class="nav-burger" onClick="{{ toggleMenu }}" aria-expanded="{{ menuAbierto }}" aria-label="Abrir menú" style="width:44px;height:44px;align-items:center;justify-content:center;border:1.5px solid #6A4F35;border-radius:50%;background:transparent;color:#6A4F35;cursor:pointer;flex-shrink:0">
@@ -215,6 +219,7 @@ input::placeholder{color:#857467}
       <sc-if value="{{ menuAbierto }}" hint-placeholder-val="{{ false }}">
         <div style="position:absolute;top:calc(100% + 10px);right:0;z-index:50;background:#F4ECDF;border-radius:16px;box-shadow:0 30px 60px -20px rgba(12,11,9,.45);padding:10px;display:flex;flex-direction:column;min-width:200px">
           <a href="#productos" onClick="{{ closeMenu }}" style="color:#0C0B09;padding:14px 16px;border-radius:10px" style-hover="background:#EBDFCB">Productos</a>
+          <a href="#armar" onClick="{{ closeMenu }}" style="color:#0C0B09;padding:14px 16px;border-radius:10px" style-hover="background:#EBDFCB">Armá tu mate</a>
           <a href="#quienes" onClick="{{ closeMenu }}" style="color:#0C0B09;padding:14px 16px;border-radius:10px" style-hover="background:#EBDFCB">Quiénes somos</a>
           <sc-if value="{{ hayResenas }}" hint-placeholder-val="{{ false }}"><a href="#resenas" onClick="{{ closeMenu }}" style="color:#0C0B09;padding:14px 16px;border-radius:10px" style-hover="background:#EBDFCB">Reseñas</a></sc-if>
         </div>
@@ -353,6 +358,47 @@ input::placeholder{color:#857467}
     </div>
   </section>
 
+  <section id="armar" data-screen-label="Armá tu mate" style="background:#EBDFCB;padding:clamp(90px,10vw,140px) 0">
+    <div style="max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,56px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(40px,6vw,96px);align-items:center">
+      <div data-reveal="" style="position:relative;aspect-ratio:1;max-width:440px;width:100%;margin:0 auto;border-radius:28px;overflow:hidden;background:#0C0B09">
+        <canvas id="armar-canvas" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .6s;touch-action:none;cursor:grab"></canvas>
+        <div id="armar-sin3d" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#F4ECDF;font-size:14px;text-align:center;padding:28px;line-height:1.5;pointer-events:none;transition:opacity .4s">Elegí los colores y consultanos la combinación por WhatsApp.</div>
+      </div>
+      <div data-reveal="">
+        <div style="font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:#6A4F35;font-weight:600">Armá tu mate</div>
+        <h2 style="font-family:'Spectral',Georgia,serif;font-weight:600;font-size:clamp(38px,4.8vw,70px);line-height:1.04;letter-spacing:-.02em;color:#6A4F35;margin:18px 0 28px">Elegí tu <span style="color:#0C0B09">combinación.</span></h2>
+        <p style="font-size:17px;line-height:1.6;color:#463A32;margin:0 0 28px;max-width:460px">Probá colores de mate, virola y bombilla, y escribinos por WhatsApp la combinación que más te gustó.</p>
+        <div style="display:flex;flex-direction:column;gap:22px">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#6A4F35;margin-bottom:10px">Mate</div>
+            <div class="armar-swatches" data-armar-grupo="cuerpo" style="display:flex;gap:10px">
+              <button type="button" class="armar-swatch on" data-color="#4a2c1a" data-nombre="palo santo" aria-label="Palo santo" style="width:38px;height:38px;border-radius:50%;border:2px solid transparent;background:#4a2c1a;cursor:pointer"></button>
+              <button type="button" class="armar-swatch" data-color="#6a4a2a" data-nombre="algarrobo" aria-label="Algarrobo" style="width:38px;height:38px;border-radius:50%;border:2px solid transparent;background:#6a4a2a;cursor:pointer"></button>
+              <button type="button" class="armar-swatch" data-color="#caa15a" data-nombre="calabaza natural" aria-label="Calabaza natural" style="width:38px;height:38px;border-radius:50%;border:2px solid transparent;background:#caa15a;cursor:pointer"></button>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#6A4F35;margin-bottom:10px">Virola</div>
+            <div class="armar-swatches" data-armar-grupo="virola" style="display:flex;gap:10px">
+              <button type="button" class="armar-swatch on" data-color="#c9a876" data-nombre="alpaca" aria-label="Alpaca" style="width:38px;height:38px;border-radius:50%;border:2px solid transparent;background:#c9a876;cursor:pointer"></button>
+              <button type="button" class="armar-swatch" data-color="#b0b0b0" data-nombre="acero" aria-label="Acero" style="width:38px;height:38px;border-radius:50%;border:2px solid transparent;background:#b0b0b0;cursor:pointer"></button>
+              <button type="button" class="armar-swatch" data-color="#b57b4a" data-nombre="bronce" aria-label="Bronce" style="width:38px;height:38px;border-radius:50%;border:2px solid transparent;background:#b57b4a;cursor:pointer"></button>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#6A4F35;margin-bottom:10px">Bombilla</div>
+            <div class="armar-swatches" data-armar-grupo="bombilla" style="display:flex;gap:10px">
+              <button type="button" class="armar-swatch on" data-color="#d8c49a" data-nombre="alpaca clara" aria-label="Alpaca clara" style="width:38px;height:38px;border-radius:50%;border:2px solid transparent;background:#d8c49a;cursor:pointer"></button>
+              <button type="button" class="armar-swatch" data-color="#8f8f8f" data-nombre="acero" aria-label="Acero" style="width:38px;height:38px;border-radius:50%;border:2px solid transparent;background:#8f8f8f;cursor:pointer"></button>
+              <button type="button" class="armar-swatch" data-color="#caa15a" data-nombre="bronce" aria-label="Bronce" style="width:38px;height:38px;border-radius:50%;border:2px solid transparent;background:#caa15a;cursor:pointer"></button>
+            </div>
+          </div>
+        </div>
+        <a id="armar-wa" href="#" target="_blank" rel="noopener" style="margin-top:32px;display:inline-flex;align-items:center;gap:12px;background:#6A4F35;color:#F4ECDF;padding:16px 28px;border-radius:999px;font-weight:700;font-size:16px;text-decoration:none">Consultar esta combinación</a>
+      </div>
+    </div>
+  </section>
+
   <sc-if value="{{ hayResenas }}" hint-placeholder-val="{{ false }}">
   <section id="resenas" data-screen-label="Reseñas" style="background:#6A4F35;color:#F4ECDF;padding:clamp(90px,10vw,130px) 0;overflow:hidden">
     <div data-reveal="" style="max-width:1280px;margin:0 auto 56px;padding:0 clamp(20px,4vw,56px)">
@@ -393,6 +439,7 @@ input::placeholder{color:#857467}
           <div style="display:flex;flex-direction:column;gap:10px">
             <span style="font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:rgba(244,236,223,.6)">Navegá</span>
             <a href="#productos" style="color:#F4ECDF">Productos</a>
+            <a href="#armar" style="color:#F4ECDF">Armá tu mate</a>
             <a href="#quienes" style="color:#F4ECDF">Quiénes somos</a>
             <sc-if value="{{ hayResenas }}" hint-placeholder-val="{{ false }}"><a href="#resenas" style="color:#F4ECDF">Reseñas</a></sc-if>
           </div>
@@ -1106,52 +1153,63 @@ class Component extends DCLogic {
 
 <script>
 (function () {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var cargado = false;
-  function ir() {
-    var s = document.createElement('script');
-    s.src = './assets-3d/mesa-giratoria.js';
-    document.body.appendChild(s);
-  }
-  function cargar() {
-    if (cargado) return; cargado = true;
-    if (window.THREE) return ir();
-    // La intro puede estar cargando el mismo archivo en este momento:
-    // si ya hay un <script> pidiéndolo, nos enganchamos a ese en vez de
-    // pedirlo de nuevo (evita el aviso de "múltiples instancias" de
-    // Three.js y una descarga duplicada).
+  // Carga diferida compartida para las piezas 3D de la Etapa 4: no se
+  // descarga ni se ejecuta nada hasta que la sección correspondiente
+  // está cerca de la pantalla. El componente se vuelve a renderizar (y
+  // reemplaza sus nodos) varias veces a medida que llegan los datos de
+  // Firestore, así que en vez de un IntersectionObserver atado a una
+  // referencia puntual (que puede quedar huérfano), se vuelve a buscar
+  // el elemento en vivo en cada chequeo.
+  function cargarThree(listo) {
+    if (window.THREE) return listo();
     var existente = document.querySelector('script[src="./intro/three-mini.js"]');
-    if (existente) { existente.addEventListener('load', ir); return; }
+    if (existente) { existente.addEventListener('load', listo); return; }
     var t = document.createElement('script');
     t.src = './intro/three-mini.js';
-    t.onload = ir;
+    t.onload = listo;
     document.head.appendChild(t);
   }
-  // El componente se vuelve a renderizar (y reemplaza sus nodos) varias
-  // veces a medida que van llegando los datos de Firestore, así que un
-  // IntersectionObserver atado a una referencia puntual del carrusel
-  // puede quedar huérfano. Se vuelve a buscar el elemento en vivo en
-  // cada chequeo en lugar de guardar una referencia fija.
-  function cerca() {
-    var sec = document.getElementById('carrusel');
-    if (!sec) return false;
-    var r = sec.getBoundingClientRect();
-    return r.top < innerHeight + 600 && r.bottom > -600;
+  function cuandoCerca(idSeccion, siNecesitaThree, script) {
+    var cargado = false;
+    function ir() {
+      var s = document.createElement('script');
+      s.src = script;
+      document.body.appendChild(s);
+    }
+    function cargar() {
+      if (cargado) return; cargado = true;
+      if (siNecesitaThree) cargarThree(ir); else ir();
+    }
+    function cerca() {
+      var sec = document.getElementById(idSeccion);
+      if (!sec) return false;
+      var r = sec.getBoundingClientRect();
+      return r.top < innerHeight + 600 && r.bottom > -600;
+    }
+    function chequear() {
+      if (!cerca()) return;
+      quitar();
+      cargar();
+    }
+    function quitar() {
+      removeEventListener('scroll', chequear);
+      removeEventListener('resize', chequear);
+      clearInterval(intervalo);
+    }
+    addEventListener('scroll', chequear, { passive: true });
+    addEventListener('resize', chequear);
+    var intervalo = setInterval(chequear, 1000);
+    chequear();
   }
-  function chequear() {
-    if (!cerca()) return;
-    quitar();
-    cargar();
+  // Mesa giratoria del carrusel: puramente decorativa, se salta entera
+  // con prefers-reduced-motion.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    cuandoCerca('carrusel', true, './assets-3d/mesa-giratoria.js');
   }
-  function quitar() {
-    removeEventListener('scroll', chequear);
-    removeEventListener('resize', chequear);
-    clearInterval(intervalo);
-  }
-  addEventListener('scroll', chequear, { passive: true });
-  addEventListener('resize', chequear);
-  var intervalo = setInterval(chequear, 1000);
-  chequear();
+  // Armá tu mate: los swatches y el link de WhatsApp son funcionales
+  // (no decorativos), así que se cargan igual con reduced-motion; el
+  // propio script apaga solo el giro automático en ese caso.
+  cuandoCerca('armar', true, './assets-3d/armar-mate.js');
 })();
 </script>
 </body>
