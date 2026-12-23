@@ -303,15 +303,12 @@ body{min-height:100%}
                 </div>
               </div>
             </sc-for>
-            <sc-if value="{{ f.puedeAgregarFoto }}" hint-placeholder-val="{{ true }}">
-              <label class="btn" style="width:84px;height:84px;display:grid;place-items:center;text-align:center;font-size:13px;cursor:pointer">Agregar foto<input type="file" accept="image/*" onChange="{{ fFoto }}" style="position:absolute;width:1px;height:1px;opacity:0"></label>
-            </sc-if>
           </div>
-          <sc-if value="{{ fSubiendo }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;color:#5A4D44">Subiendo y comprimiendo la foto…</div></sc-if>
-          <sc-if value="{{ fFotoError }}" hint-placeholder-val="{{ false }}">
-            <div role="alert" style="color:#9A2B12;font-size:14px;margin-bottom:6px">{{ fFotoError }}</div>
-            <div style="display:flex;gap:8px"><input class="in" value="{{ fUrlManual }}" onChange="{{ setUrlManual }}" placeholder="Pegá una URL de imagen" style="flex:1"><button class="btn" onClick="{{ agregarUrlManual }}">Agregar</button></div>
+          <sc-if value="{{ f.puedeAgregarFoto }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;gap:8px"><input class="in" value="{{ fUrlManual }}" onChange="{{ setUrlManual }}" placeholder="Pegá la URL de una imagen ya alojada" style="flex:1"><button class="btn" onClick="{{ agregarUrlManual }}">Agregar</button></div>
+            <div style="font-size:13px;color:#5A4D44;margin-top:6px">Subilas a un servicio de imágenes (por ejemplo imgBB o Cloudinary) y pegá acá el link directo.</div>
           </sc-if>
+          <sc-if value="{{ fFotoError }}" hint-placeholder-val="{{ false }}"><div role="alert" style="color:#9A2B12;font-size:14px;margin-top:6px">{{ fFotoError }}</div></sc-if>
         </div>
 
         <label class="et">Nombre<input id="f-nombre" class="in" value="{{ f.nombre }}" onChange="{{ fNombre }}"></label>
@@ -385,7 +382,7 @@ class Component extends DCLogic {
   state = {
     sesion: undefined, loginEmail: '', loginPass: '', loginError: '', loginCargando: false,
     vista: 'resumen', datos: T.leer(), pedidos: [], filtro: 'Todos', sel: null, qPed: '', qProd: '', cat: '',
-    borrador: {}, form: null, fError: '', fFotoError: '', fSubiendo: false, fUrlManual: '', confirmar: false,
+    borrador: {}, form: null, fError: '', fFotoError: '', fUrlManual: '', confirmar: false,
     toast: '', toastNum: null, ajustes: null, ajError: '', nf: { titulo: '', desc: '' }, nfError: '', migrando: false,
     nr: { nombre: '', lugar: '', texto: '' }, nrError: '',
   };
@@ -478,15 +475,9 @@ class Component extends DCLogic {
       return { form: { ...s.form, imagenes }, fFotoError: '', fUrlManual: '' };
     });
   }
-  async foto(e) {
-    const file = e.target.files && e.target.files[0]; e.target.value = ''; if (!file) return;
-    this.setState({ fSubiendo: true, fFotoError: '' });
-    try { const url = await T.subirImagen(file, 'productos'); this._agregarImagen(url); }
-    catch (err) { this.setState({ fFotoError: err.message }); }
-    this.setState({ fSubiendo: false });
-  }
   agregarUrlManual() {
     const url = this.state.fUrlManual.trim(); if (!url) return;
+    if (this.state.form.imagenes.length >= 6) { this.setState({ fFotoError: 'Ya tenés 6 fotos cargadas: borrá una para agregar otra.' }); return; }
     this._agregarImagen(url);
   }
   moverImagenArriba(i) {
@@ -659,9 +650,9 @@ class Component extends DCLogic {
         recomendablesV: productos.filter(p => p.id !== f.id).map(p => ({ nombre: p.nombre, marcado: (f.recomendados || []).includes(p.id), toggle: () => this.toggleRecomendado(p.id) })),
         puedeAgregarFoto: (f.imagenes || []).length < 6,
       },
-      fSubiendo: s.fSubiendo, fFotoError: s.fFotoError, fUrlManual: s.fUrlManual, setUrlManual: e => this.setState({ fUrlManual: e.target.value }), agregarUrlManual: () => this.agregarUrlManual(),
+      fFotoError: s.fFotoError, fUrlManual: s.fUrlManual, setUrlManual: e => this.setState({ fUrlManual: e.target.value }), agregarUrlManual: () => this.agregarUrlManual(),
       fExiste: !!f.id, fError: s.fError,
-      fNombre: setF('nombre'), fDesc: setF('desc'), fDescLarga: setF('descLarga'), fCuidados: setF('cuidados'), fCat: setF('cat'), fPrecio: setF('precio', true), fStock: setF('stock', true), fFoto: e => this.foto(e), cerrarForm: () => this.cerrarForm(), fGuardar: () => this.guardarForm(),
+      fNombre: setF('nombre'), fDesc: setF('desc'), fDescLarga: setF('descLarga'), fCuidados: setF('cuidados'), fCat: setF('cat'), fPrecio: setF('precio', true), fStock: setF('stock', true), cerrarForm: () => this.cerrarForm(), fGuardar: () => this.guardarForm(),
       agregarFicha: () => this.agregarFicha(), sugerirFicha: () => this.sugerirFicha(),
       fBorrarTxt: s.confirmar ? 'Sí, borrarlo definitivamente' : 'Borrar producto',
       fBorrar: async () => { if (!s.confirmar) return this.setState({ confirmar: true }); try { await T.borrarProducto(f.id); this.avisar('Producto borrado.'); this.cerrarForm(); } catch (err) { this.avisar('No se pudo borrar: ' + err.message); } },

@@ -30,24 +30,16 @@ las reglas:
 3. Publicá ("Publish"). A partir de acá, nadie que no sea tu usuario admin
    puede leer pedidos ni escribir productos/ofertas/ajustes/reseñas.
 
-## 3. Habilitar Firebase Storage (fotos de productos)
+## 3. Firebase Storage — salteado por decisión tuya
 
-1. Entrá a https://console.firebase.google.com/project/compademate/storage
-2. Si todavía no está habilitado, Firebase te va a pedir elegir un plan.
-   **Importante:** si te pide pasar del plan Spark (gratis) al plan Blaze
-   (pago por uso) para poder usar Storage, **no lo actives vos** — decime
-   primero. Blaze tiene una franja gratuita bastante amplia y lo normal es
-   que una tienda chica no pague nada, pero preferí que la decisión de
-   vincular una tarjeta la tomes vos.
-   - Si no podés o no querés habilitar Storage: avisame y en el admin dejo
-     el campo de foto como "pegá una URL de imagen" (ya aloja afuera, por
-     ejemplo en un servicio gratuito de imágenes), que es lo que hace hoy.
-3. Si lo pudiste habilitar, publicá las reglas de Storage:
-   ```
-   firebase deploy --only storage
-   ```
-   o pegando el contenido de `storage.rules` a mano en la consola, pestaña
-   "Rules" de Storage.
+Firebase pidió pasar a plan Blaze (pago por uso) para habilitar Storage, y
+decidiste no activarlo. Está bien: el admin **no** sube fotos a Firebase,
+las fotos de producto se cargan pegando una URL ya alojada en otro lado
+(por ejemplo imgBB, Cloudinary, o cualquier hosting de imágenes gratuito).
+No hace falta que hagas nada en la consola para esto.
+
+`storage.rules` queda en el repo sin usar, por si en algún momento querés
+reconsiderarlo — no lo publiques a menos que actives Storage.
 
 ## 4. Migrar los datos viejos
 
