@@ -97,14 +97,16 @@
   canvas.addEventListener('pointercancel', soltar);
   canvas.addEventListener('pointerleave', soltar);
 
-  var reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var listo = false;
   function cuadro() {
     requestAnimationFrame(cuadro);
     if (document.hidden) return;
-    if (!arrastrando) {
-      if (!reducido) grupo.rotation.y += 0.0035 + velocidad * 0.02;
-      velocidad *= 0.9;
+    // Sin giro automático: solo se mueve si lo arrastrás, con una
+    // pequeña inercia que frena enseguida después de soltar.
+    if (!arrastrando && velocidad) {
+      grupo.rotation.y += velocidad;
+      velocidad *= 0.85;
+      if (Math.abs(velocidad) < 0.0005) velocidad = 0;
     }
     renderer.render(escena, camara);
     if (!listo) {
