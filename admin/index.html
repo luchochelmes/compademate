@@ -237,6 +237,31 @@ body{min-height:100%}
       </section>
     </sc-if>
 
+    <sc-if value="{{ vResenas }}" hint-placeholder-val="{{ false }}">
+      <section data-screen-label="Reseñas" style="max-width:760px">
+        <h1 style="font-size:clamp(30px,3.52vw,45px);margin-bottom:10px">Reseñas</h1>
+        <p style="color:#5A4D44;margin:0 0 28px">Reseñas reales de clientes. Mientras no cargues ninguna, esa sección no aparece en la tienda.</p>
+        <div style="background:#FBF6EE;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:16px;margin-bottom:32px">
+          <h2 style="font-size:20px">Nueva reseña</h2>
+          <label class="et">Nombre<input class="in" value="{{ nr.nombre }}" onChange="{{ nrNombre }}" placeholder="Ej: Camila R."></label>
+          <label class="et">Lugar (opcional)<input class="in" value="{{ nr.lugar }}" onChange="{{ nrLugar }}" placeholder="Ej: Córdoba"></label>
+          <label class="et">Texto<textarea class="in" rows="3" value="{{ nr.texto }}" onChange="{{ nrTexto }}" style="resize:vertical"></textarea></label>
+          <sc-if value="{{ nrError }}" hint-placeholder-val="{{ false }}"><div role="alert" style="color:#9A2B12;font-size:15px">{{ nrError }}</div></sc-if>
+          <button class="btn pri" onClick="{{ agregarResena }}" style="align-self:flex-start">Agregar reseña</button>
+        </div>
+        <sc-for list="{{ resenas }}" as="r" hint-placeholder-count="2">
+          <div style="display:flex;align-items:flex-start;gap:16px;padding:18px 0;border-bottom:1px solid rgba(106,79,53,.2)">
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:700;font-size:18px">{{ r.nombre }} <span style="font-weight:400;color:#5A4D44">{{ r.lugar }}</span></div>
+              <div style="color:#5A4D44;margin-top:4px">{{ r.texto }}</div>
+            </div>
+            <button class="btn peligro" onClick="{{ r.borrar }}" aria-label="{{ r.lBorrar }}" style="flex-shrink:0">Borrar</button>
+          </div>
+        </sc-for>
+        <sc-if value="{{ sinResenas }}" hint-placeholder-val="{{ true }}"><p style="color:#5A4D44;padding:20px 0">Todavía no cargaste ninguna reseña.</p></sc-if>
+      </section>
+    </sc-if>
+
     <sc-if value="{{ vAjustes }}" hint-placeholder-val="{{ false }}">
       <section data-screen-label="Ajustes" style="max-width:620px">
         <h1 style="font-size:clamp(30px,3.52vw,45px);margin-bottom:28px">Ajustes de la tienda</h1>
@@ -362,6 +387,7 @@ class Component extends DCLogic {
     vista: 'resumen', datos: T.leer(), pedidos: [], filtro: 'Todos', sel: null, qPed: '', qProd: '', cat: '',
     borrador: {}, form: null, fError: '', fFotoError: '', fSubiendo: false, fUrlManual: '', confirmar: false,
     toast: '', toastNum: null, ajustes: null, ajError: '', nf: { titulo: '', desc: '' }, nfError: '', migrando: false,
+    nr: { nombre: '', lugar: '', texto: '' }, nrError: '',
   };
   formRef = React.createRef();
   componentDidMount() {
@@ -520,6 +546,15 @@ class Component extends DCLogic {
       catch (err) { this.avisar('No se pudo guardar: ' + err.message); }
     }
   }
+  async agregarResena() {
+    const nr = this.state.nr;
+    if (!nr.nombre.trim() || !nr.texto.trim()) { this.setState({ nrError: 'Falta el nombre o el texto de la reseña.' }); return; }
+    try {
+      await T.crearResena({ nombre: nr.nombre.trim(), lugar: nr.lugar.trim(), texto: nr.texto.trim() });
+      this.setState({ nr: { nombre: '', lugar: '', texto: '' }, nrError: '' });
+      this.avisar('Reseña agregada. Ya se ve en la tienda.');
+    } catch (err) { this.setState({ nrError: 'No se pudo guardar: ' + err.message }); }
+  }
   async migrar() {
     this.setState({ migrando: true });
     try { const r = await T.migrarDesdeDocUnico(); this.avisar(r.ok ? `Migración lista: ${r.migrados} productos traídos.` : 'No había nada que migrar.'); }
@@ -528,7 +563,7 @@ class Component extends DCLogic {
   }
 
   renderVals() {
-    const s = this.state, { productos, ajustes, ofertas: ofertasData } = s.datos, pedidos = s.pedidos;
+    const s = this.state, { productos, ajustes, ofertas: ofertasData, resenas: resenasData } = s.datos, pedidos = s.pedidos;
     const sesion = s.sesion;
     const nf = s.nf, setNf = k => e => this.setState(st => ({ nf: { ...st.nf, [k]: e.target.value }, nfError: '' }));
     if (sesion === undefined || sesion === null) {
@@ -563,9 +598,9 @@ class Component extends DCLogic {
     const alternar = (p, k, si, no) => async () => { try { await T.actualizarProducto(p.id, { [k]: !p[k] }); this.avisar(p[k] ? no : si); } catch (err) { this.avisar('No se pudo guardar: ' + err.message); } };
     return {
       logueado: true, noLogueado: false,
-      menu: [['resumen', 'Resumen'], ['pedidos', 'Pedidos'], ['productos', 'Productos'], ['ofertas', 'Ofertas'], ['ajustes', 'Ajustes']].map(([id, label]) => ({ label, ir: () => this.ir(id), actual: s.vista === id ? 'page' : undefined, hay: id === 'pedidos' && nuevos > 0, n: nuevos })),
+      menu: [['resumen', 'Resumen'], ['pedidos', 'Pedidos'], ['productos', 'Productos'], ['ofertas', 'Ofertas'], ['resenas', 'Reseñas'], ['ajustes', 'Ajustes']].map(([id, label]) => ({ label, ir: () => this.ir(id), actual: s.vista === id ? 'page' : undefined, hay: id === 'pedidos' && nuevos > 0, n: nuevos })),
       salir: () => this.salir(),
-      vResumen: s.vista === 'resumen', vPedidos: s.vista === 'pedidos', vProductos: s.vista === 'productos', vOfertas: s.vista === 'ofertas', vAjustes: s.vista === 'ajustes',
+      vResumen: s.vista === 'resumen', vPedidos: s.vista === 'pedidos', vProductos: s.vista === 'productos', vOfertas: s.vista === 'ofertas', vResenas: s.vista === 'resenas', vAjustes: s.vista === 'ajustes',
       hayEjemplos: productos.some(p => p.ejemplo),
       saludo: nuevos ? `Tenés ${nuevos} ${nuevos === 1 ? 'pedido nuevo' : 'pedidos nuevos'}` : 'Estás al día con los pedidos',
       cifras: [{ label: 'Ventas de la semana', valor: fmt(ventas) }, { label: 'Pedidos de la semana', valor: semana.length }, { label: 'Compra promedio', valor: semana.length ? fmt(ventas / semana.length) : '–' }, { label: 'Productos por reponer', valor: bajos.length }],
@@ -598,6 +633,9 @@ class Component extends DCLogic {
         borrar: async () => { try { await T.borrarOferta(o.id); this.avisar('Oferta borrada.'); } catch (err) { this.avisar('No se pudo borrar: ' + err.message); } },
       })),
       sinOfertas: !(ofertasData || []).length,
+      nr: s.nr, nrNombre: e => this.setState(st => ({ nr: { ...st.nr, nombre: e.target.value }, nrError: '' })), nrLugar: e => this.setState(st => ({ nr: { ...st.nr, lugar: e.target.value }, nrError: '' })), nrTexto: e => this.setState(st => ({ nr: { ...st.nr, texto: e.target.value }, nrError: '' })), nrError: s.nrError, agregarResena: () => this.agregarResena(),
+      resenas: (resenasData || []).map(r => ({ ...r, lBorrar: 'Borrar reseña de ' + r.nombre, borrar: async () => { try { await T.borrarResena(r.id); this.avisar('Reseña borrada.'); } catch (err) { this.avisar('No se pudo borrar: ' + err.message); } } })),
+      sinResenas: !(resenasData || []).length,
       aj, ajWa: setA('whatsapp'), ajEnvio: setA('envioGratis', true), ajAviso: setA('aviso'), ajError: s.ajError,
       guardarAjustes: async () => {
         const w = aj.whatsapp.replace(/\D/g, '');

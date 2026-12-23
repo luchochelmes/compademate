@@ -173,7 +173,7 @@ input::placeholder{color:#857467}
     <nav style="display:flex;align-items:center;gap:24px;font-size:15px;font-weight:500;flex-shrink:0">
       <a class="nav-l" href="#productos" style="color:#0C0B09">Productos</a>
       <a class="nav-l" href="#quienes" style="color:#0C0B09">Quiénes somos</a>
-      <a class="nav-l" href="#resenas" style="color:#0C0B09">Reseñas</a>
+      <sc-if value="{{ hayResenas }}" hint-placeholder-val="{{ false }}"><a class="nav-l" href="#resenas" style="color:#0C0B09">Reseñas</a></sc-if>
       <button onClick="{{ openCart }}" aria-label="{{ cartLabel }}" style="display:flex;align-items:center;gap:10px;border:0;cursor:pointer;background:#6A4F35;color:#F4ECDF;font:inherit;font-weight:600;padding:11px 18px;border-radius:999px;transition:transform .2s" style-hover="transform:translateY(-2px)">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.200a2 2 0 0 1-2-1.800L5 8Z"></path><path d="M8.500 8V7a3.500 3.500 0 0 1 7 0v1"></path></svg>
         <span class="carrito-txt">Carrito</span>
@@ -265,7 +265,8 @@ input::placeholder{color:#857467}
               <sc-if value="{{ p.pocas }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;font-weight:600;color:#8A3B12;margin:-8px 0 12px">{{ p.stockTxt }}</div></sc-if>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
                 <span style="font-size:22px;font-weight:700;color:#6A4F35;letter-spacing:-.01em">{{ p.priceFmt }}</span>
-                <button onClick="{{ p.add }}" disabled="{{ p.off }}" style="border:0;cursor:{{ p.cursor }};font:inherit;font-size:14px;font-weight:600;padding:13px 18px;border-radius:999px;background:{{ p.btnBg }};color:#F4ECDF;transition:background .3s,transform .2s" style-active="transform:scale(.94)">{{ p.addLabel }}</button>
+                <sc-if value="{{ p.sinPrecio }}" hint-placeholder-val="{{ false }}"><a href="{{ p.waConsulta }}" target="_blank" rel="noopener" style="border:0;font:inherit;font-size:14px;font-weight:600;padding:13px 18px;border-radius:999px;background:#6A4F35;color:#F4ECDF;text-decoration:none">Consultar</a></sc-if>
+                <sc-if value="{{ !p.sinPrecio }}" hint-placeholder-val="{{ true }}"><button onClick="{{ p.add }}" disabled="{{ p.off }}" style="border:0;cursor:{{ p.cursor }};font:inherit;font-size:14px;font-weight:600;padding:13px 18px;border-radius:999px;background:{{ p.btnBg }};color:#F4ECDF;transition:background .3s,transform .2s" style-active="transform:scale(.94)">{{ p.addLabel }}</button></sc-if>
               </div>
             </div>
           </article>
@@ -291,6 +292,7 @@ input::placeholder{color:#857467}
     </div>
   </section>
 
+  <sc-if value="{{ hayResenas }}" hint-placeholder-val="{{ false }}">
   <section id="resenas" data-screen-label="Reseñas" style="background:#6A4F35;color:#F4ECDF;padding:clamp(90px,10vw,130px) 0;overflow:hidden">
     <div data-reveal="" style="max-width:1280px;margin:0 auto 56px;padding:0 clamp(20px,4vw,56px)">
       <div style="font-size:13px;letter-spacing:.22em;text-transform:uppercase;font-weight:600;opacity:.85">Reseñas</div>
@@ -317,6 +319,7 @@ input::placeholder{color:#857467}
       </div>
     </div>
   </section>
+  </sc-if>
 
   <footer data-screen-label="Footer" style="background:#0C0B09;color:#F4ECDF;padding:clamp(80px,10vw,130px) clamp(20px,4vw,56px) 40px">
     <div style="max-width:1280px;margin:0 auto">
@@ -341,7 +344,7 @@ input::placeholder{color:#857467}
             <span style="font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:rgba(244,236,223,.6)">Navegá</span>
             <a href="#productos" style="color:#F4ECDF">Productos</a>
             <a href="#quienes" style="color:#F4ECDF">Quiénes somos</a>
-            <a href="#resenas" style="color:#F4ECDF">Reseñas</a>
+            <sc-if value="{{ hayResenas }}" hint-placeholder-val="{{ false }}"><a href="#resenas" style="color:#F4ECDF">Reseñas</a></sc-if>
           </div>
         </div>
       </div>
@@ -499,14 +502,8 @@ const SLIDES = [
   { kicker: 'Colección', title: 'Bombillas', text: 'Alpaca, acero y bronce, con filtros que no se tapan.', cta: 'Ver bombillas', cat: 'Bombillas', src: 'assets/slide-bombillas.webp' },
   { kicker: 'Colección', title: 'Yerbas', text: 'Suaves, intensas o con hierbas. Para cada ronda.', cta: 'Ver yerbas', cat: 'Yerbas', src: 'assets/slide-yerbas.jpg' },
 ];
-const REVIEWS = [
-  { name: 'Camila R.', place: 'Córdoba', text: 'El mate llegó impecable y es más lindo en persona. Ya lo estoy usando todos los días.' },
-  { name: 'Joaquín M.', place: 'Rosario', text: 'Pedí por WhatsApp y en dos días lo tenía. Súper buena atención.' },
-  { name: 'Lucía F.', place: 'CABA', text: 'La bombilla pico de loro no se tapa nunca. Muy buena calidad.' },
-  { name: 'Martín G.', place: 'Mendoza', text: 'Lo compré para regalar y quedó hermoso. Vino muy bien presentado.' },
-  { name: 'Sofía P.', place: 'La Plata', text: 'La yerba barbacuá es otra cosa. Ya voy por el segundo paquete.' },
-  { name: 'Tomás B.', place: 'Mar del Plata', text: 'Me ayudaron a elegir por chat y acertaron. Volvería a comprar.' },
-];
+// Las reseñas son las que carga el admin en /admin (sección Reseñas). Sin
+// reseñas reales cargadas, la sección entera no se muestra (hayResenas).
 // Dibujo que se muestra mientras un producto no tiene foto
 const ICONOS = {
   Mates: 'M13 18h22M14 18c-5 7-4 21 10 21s15-14 10-21M27 18l8-13M33 4l4 2M19 39v3h10v-3',
@@ -701,11 +698,14 @@ class Component extends DCLogic {
   renderVals() {
     const { tab, cart, open, added, q, searchFocus, slide, datos, paso, cli, errores, quitado, pedido, promoCerrada } = this.state;
     const ofertasActivas = (datos.ofertas || []).filter(o => o.activa);
+    const resenas = datos.resenas || [];
     const PRODUCTS = this.prods().map(p => ({ ...p, name: p.nombre, price: p.precio, featured: p.destacado }));
     const lleno = p => p.stock != null && (cart[p.id] || 0) >= p.stock;
     const card = p => ({
       ...p, priceFmt: fmt(p.price), slotId: 'prod-' + p.id, placeholder: 'Foto: ' + p.name, hasImg: !!p.img, noImg: !p.img, icono: ICONOS[p.cat] || ICONOS.Mates,
       imgRef: refImg(p.img), iconoRef: refAttr('d', ICONOS[p.cat] || ICONOS.Mates),
+      sinPrecio: p.price == null,
+      waConsulta: `https://wa.me/${this.phone()}?text=${encodeURIComponent(`¡Hola! Quería consultar por ${p.name}.`)}`,
       add: () => this.add(p.id), off: lleno(p), cursor: lleno(p) ? 'default' : 'pointer',
       addLabel: added === p.id ? 'Agregado ✓' : p.stock === 0 ? 'Sin stock' : lleno(p) ? 'No hay más' : 'Agregar',
       btnBg: added === p.id ? '#3E7A4A' : lleno(p) ? '#6F6055' : '#6A4F35',
@@ -720,7 +720,7 @@ class Component extends DCLogic {
     const phone = this.phone();
     const meta = Number(datos.ajustes.envioGratis) || 0, falta = Math.max(0, meta - total);
     const enCarro = items.map(i => i.p.cat);
-    const sugeridos = items.length ? PRODUCTS.filter(p => !cart[p.id] && p.stock !== 0 && !enCarro.includes(p.cat)).sort((a, b) => b.featured - a.featured || !!b.img - !!a.img).slice(0, 2) : [];
+    const sugeridos = items.length ? PRODUCTS.filter(p => !cart[p.id] && p.stock !== 0 && p.price != null && !enCarro.includes(p.cat)).sort((a, b) => b.featured - a.featured || !!b.img - !!a.img).slice(0, 2) : [];
     const campo = k => e => { const v = e.target.value; this.setState(s => ({ cli: { ...s.cli, [k]: v }, errores: { ...s.errores, [k]: undefined } })); };
     const opcion = v => ({ elegir: () => this.setState(s => ({ cli: { ...s.cli, entrega: v }, errores: {} })), marcado: cli.entrega === v, borde: cli.entrega === v ? '#6A4F35' : 'rgba(106,79,53,.3)', fondo: cli.entrega === v ? '#EBDFCB' : 'transparent' });
     let waPedido = '#';
@@ -754,7 +754,9 @@ class Component extends DCLogic {
       tab, isFeatured: tab === 'Destacados', notFeatured: tab !== 'Destacados',
       tabs: TABS.map(c => ({ label: c, bg: c === tab ? '#6A4F35' : 'transparent', fg: c === tab ? '#F4ECDF' : '#6A4F35', onClick: () => this.setState({ tab: c }) })),
       products: list.map(card),
-      reviewsA: [...REVIEWS, ...REVIEWS], reviewsB: [...REVIEWS.slice().reverse(), ...REVIEWS.slice().reverse()],
+      hayResenas: resenas.length > 0,
+      reviewsA: resenas.map(r => ({ name: r.nombre, place: r.lugar || '', text: r.texto })),
+      reviewsB: resenas.slice().reverse().map(r => ({ name: r.nombre, place: r.lugar || '', text: r.texto })),
       cartCount: count, cartLabel: 'Abrir el carrito, ' + count + (count === 1 ? ' producto' : ' productos'), totalFmt: fmt(total), countTxt: count + (count === 1 ? ' producto' : ' productos'),
       cartEmpty: paso !== 3 && items.length === 0, paso1: paso === 1 && items.length > 0, paso2: paso === 2 && items.length > 0, paso3: paso === 3,
       titulo: paso === 3 ? 'Falta un paso' : paso === 2 && items.length ? 'Tus datos' : 'Tu carrito',
