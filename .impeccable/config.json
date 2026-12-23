@@ -71,6 +71,15 @@
         ],
         "createdAt": "2026-12-23T17:12:49.902Z",
         "reason": "intentional: src is set via ref callback post-mount (not a literal attribute) to avoid the dc-runtime eager {{ }} image fetch/404 bug; same pattern used in index.html"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-23T18:00:14.166Z",
+        "reason": "intentional: src set via ref callback post-mount, not a literal attribute, to avoid the dc-runtime eager {{ }} image fetch/404 bug (product card, cart item, and suggested-item thumbnails)"
       }
     ]
   }
