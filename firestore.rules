@@ -1,11 +1,59 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Prototipo sin login: la landing y el backoffice leen/escriben este
-    // único documento compartido. Todo lo demás queda cerrado por defecto.
-    match /tienda/datos {
-      allow read, write: if true;
+
+    // Cambiá este mail por el que vas a usar para entrar a /admin (ver
+    // FIREBASE.md). Podés poner más de uno en la lista si hace falta.
+    function esAdmin() {
+      return request.auth != null &&
+        request.auth.token.email in ['onze1918@gmail.com'];
     }
+
+    // Catálogo, ofertas, reseñas y ajustes: cualquiera los puede leer (es lo
+    // que ve la tienda); solo el admin los puede escribir.
+    match /productos/{id} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+    match /ofertas/{id} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+    match /resenas/{id} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+    match /ajustes/{id} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+
+    // Pedidos: cualquier visitante puede crear el suyo (con los campos
+    // validados abajo), pero nadie que no sea el admin puede leerlos,
+    // cambiarlos ni borrarlos. La tienda pública nunca lee esta colección.
+    match /pedidos/{id} {
+      allow create: if esPedidoValido(request.resource.data);
+      allow read, update, delete: if esAdmin();
+    }
+    function esPedidoValido(d) {
+      return d.keys().hasOnly(['numero', 'fecha', 'estado', 'cliente', 'items', 'total']) &&
+        d.numero is string && d.numero.size() > 0 && d.numero.size() < 40 &&
+        d.fecha == request.time &&
+        d.estado == 'Nuevo' &&
+        d.cliente is map &&
+        d.cliente.nombre is string && d.cliente.nombre.size() > 0 && d.cliente.nombre.size() < 120 &&
+        d.items is list && d.items.size() > 0 && d.items.size() <= 50 &&
+        d.total is number && d.total >= 0 && d.total < 100000000;
+    }
+
+    // Documento viejo (tienda/datos): ya no lo usan ni la tienda ni el
+    // admin para leer/escribir el día a día. Queda abierto solo para que
+    // el admin logueado pueda migrarlo una vez; no se borra solo.
+    match /tienda/{id} {
+      allow read, write: if esAdmin();
+    }
+
+    // Todo lo demás, cerrado.
     match /{document=**} {
       allow read, write: if false;
     }

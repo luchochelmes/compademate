@@ -1,0 +1,21 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Cambiá este mail por el mismo que usás en firestore.rules.
+    function esAdmin() {
+      return request.auth != null &&
+        request.auth.token.email in ['onze1918@gmail.com'];
+    }
+
+    // Fotos de productos: las ve cualquiera (son las de la tienda); solo
+    // el admin puede subirlas o borrarlas. Tope de 8 MB por archivo (igual
+    // el admin las comprime a WebP antes de subir).
+    match /productos/{archivo} {
+      allow read: if true;
+      allow write: if esAdmin() && request.resource.size < 8 * 1024 * 1024;
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
