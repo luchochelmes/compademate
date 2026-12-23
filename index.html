@@ -120,6 +120,24 @@ input::placeholder{color:#857467}
 @keyframes pulse{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.4);opacity:0}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+.ficha-dialog{position:fixed;inset:0;z-index:70;background:#F4ECDF;overflow-y:auto}
+.ficha-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:100%}
+.ficha-gal{position:relative;background:#FBF6EE;display:flex;flex-direction:column}
+.ficha-gal-main{position:relative;aspect-ratio:1;overflow:hidden;background:#FFFFFF;cursor:zoom-in;touch-action:pan-y}
+.ficha-gal-main img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .3s ease}
+.ficha-thumbs{display:flex;gap:8px;padding:14px;overflow-x:auto}
+.ficha-thumb{width:64px;height:64px;flex-shrink:0;border-radius:10px;overflow:hidden;border:2px solid transparent;background:#FFFFFF;cursor:pointer;padding:0}
+.ficha-thumb.on{border-color:#6A4F35}
+.ficha-arrow{position:absolute;top:50%;margin-top:-22px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(244,236,223,.9);color:#6A4F35;font-size:22px;cursor:pointer;display:grid;place-items:center}
+.ficha-info{padding:clamp(24px,4vw,56px);display:flex;flex-direction:column;gap:14px}
+.ficha-bar{display:none}
+.ficha-rec-card{all:unset;display:flex;flex-direction:column;cursor:pointer;background:#FBF6EE;border-radius:16px;overflow:hidden}
+.ficha-rec-foto{aspect-ratio:1;background:#FFFFFF}
+@media (max-width:900px){
+.ficha-grid{grid-template-columns:1fr;display:flex;flex-direction:column}
+.ficha-info{padding-bottom:110px}
+.ficha-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:3;background:#F4ECDF;border-top:1px solid rgba(106,79,53,.2);padding:12px clamp(16px,4vw,24px) max(12px,env(safe-area-inset-bottom));align-items:center;justify-content:space-between;gap:16px}
+}
 </style>
 </helmet>
 
@@ -156,11 +174,13 @@ input::placeholder{color:#857467}
       <sc-if value="{{ searchOpen }}" hint-placeholder-val="{{ false }}">
         <div class="resultados" style="position:absolute;top:calc(100% + 10px);left:0;right:0;background:#F4ECDF;border-radius:20px;box-shadow:0 30px 60px -20px rgba(12,11,9,.45);padding:8px;max-height:420px;overflow-y:auto;border:1px solid rgba(106,79,53,.12)">
           <sc-for list="{{ results }}" as="r" hint-placeholder-count="0">
-            <div style="display:flex;align-items:center;gap:12px;padding:12px 12px;border-radius:14px" style-hover="background:#EBDFCB">
-              <div style="flex:1;min-width:0">
-                <div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#6A4F35;font-weight:600">{{ r.cat }}</div>
-                <div style="font-family:'Spectral',Georgia,serif;font-weight:600;font-size:18px;line-height:1.18">{{ r.name }}</div>
-              </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:4px 4px;border-radius:14px" style-hover="background:#EBDFCB">
+              <button onClick="{{ r.abrir }}" style="all:unset;display:flex;align-items:center;flex:1;min-width:0;cursor:pointer;padding:8px;border-radius:10px">
+                <span style="flex:1;min-width:0;text-align:left">
+                  <span style="display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#6A4F35;font-weight:600">{{ r.cat }}</span>
+                  <span style="display:block;font-family:'Spectral',Georgia,serif;font-weight:600;font-size:18px;line-height:1.18">{{ r.name }}</span>
+                </span>
+              </button>
               <span style="font-weight:700;color:#6A4F35">{{ r.priceFmt }}</span>
               <button onClick="{{ r.add }}" disabled="{{ r.off }}" style="border:0;cursor:{{ r.cursor }};font:inherit;font-size:13px;font-weight:600;padding:9px 14px;border-radius:999px;background:{{ r.btnBg }};color:#F4ECDF">{{ r.addLabel }}</button>
             </div>
@@ -261,6 +281,7 @@ input::placeholder{color:#857467}
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:24px">
         <sc-for list="{{ products }}" as="p" hint-placeholder-count="4">
           <article onMouseMove="{{ tiltMove }}" onMouseLeave="{{ tiltLeave }}" style="background:#F4ECDF;border-radius:24px;padding:14px;display:flex;flex-direction:column;transition:transform .2s ease-out,box-shadow .3s;transform-style:preserve-3d;will-change:transform;box-shadow:0 1px 0 rgba(106,79,53,.08)" style-hover="box-shadow:0 30px 60px -30px rgba(106,79,53,.45)">
+            <button onClick="{{ p.abrir }}" aria-label="{{ p.lVer }}" style="all:unset;display:contents;cursor:pointer;text-align:left">
             <div style="position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:#FFFFFF">
               <sc-if value="{{ p.hasImg }}" hint-placeholder-val="{{ false }}">
                 <img ref="{{ p.imgRef }}" alt="{{ p.name }}" style="width:100%;height:100%;object-fit:contain;display:block">
@@ -274,6 +295,9 @@ input::placeholder{color:#857467}
               <h3 style="font-family:'Spectral',Georgia,serif;font-weight:600;font-size:22px;line-height:1.18;color:#0C0B09;margin:0 0 8px">{{ p.name }}</h3>
               <p style="font-size:15px;line-height:1.5;color:#5A4D44;margin:0 0 20px;flex:1;text-wrap:pretty">{{ p.desc }}</p>
               <sc-if value="{{ p.pocas }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;font-weight:600;color:#8A3B12;margin:-8px 0 12px">{{ p.stockTxt }}</div></sc-if>
+            </div>
+            </button>
+            <div style="padding:0 8px 6px;transform:translateZ(30px)">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
                 <span style="font-size:22px;font-weight:700;color:#6A4F35;letter-spacing:-.01em">{{ p.priceFmt }}</span>
                 <sc-if value="{{ p.sinPrecio }}" hint-placeholder-val="{{ false }}"><a href="{{ p.waConsulta }}" target="_blank" rel="noopener" style="border:0;font:inherit;font-size:14px;font-weight:600;padding:13px 18px;border-radius:999px;background:#6A4F35;color:#F4ECDF;text-decoration:none">Consultar</a></sc-if>
@@ -410,11 +434,13 @@ input::placeholder{color:#857467}
               <sc-if value="{{ c.noImg }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="width:100%;height:100%;display:grid;place-items:center;background:#EBDFCB;color:#6A4F35;font-family:'Spectral',Georgia,serif;font-weight:600;font-size:33px">{{ c.inicial }}</div></sc-if>
             </div>
             <div style="flex:1;min-width:0">
-              <div style="display:flex;justify-content:space-between;gap:12px">
-                <div style="font-family:'Spectral',Georgia,serif;font-weight:600;font-size:20px;line-height:1.18">{{ c.name }}</div>
-                <div style="font-weight:700;font-size:17px;white-space:nowrap">{{ c.subtotalFmt }}</div>
-              </div>
-              <sc-if value="{{ c.varios }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;color:#5A4D44;margin-top:2px">{{ c.unidad }}</div></sc-if>
+              <button onClick="{{ c.abrir }}" aria-label="{{ c.lVer }}" style="all:unset;display:block;width:100%;cursor:pointer;text-align:left">
+                <div style="display:flex;justify-content:space-between;gap:12px">
+                  <div style="font-family:'Spectral',Georgia,serif;font-weight:600;font-size:20px;line-height:1.18">{{ c.name }}</div>
+                  <div style="font-weight:700;font-size:17px;white-space:nowrap">{{ c.subtotalFmt }}</div>
+                </div>
+                <sc-if value="{{ c.varios }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;color:#5A4D44;margin-top:2px">{{ c.unidad }}</div></sc-if>
+              </button>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px">
                 <div style="display:flex;align-items:center;border:1px solid rgba(106,79,53,.4);border-radius:999px">
                   <button onClick="{{ c.dec }}" aria-label="{{ c.lDec }}" style="width:42px;height:42px;border:0;border-radius:50%;background:transparent;color:#46331F;font-size:20px;cursor:pointer">−</button>
@@ -436,7 +462,7 @@ input::placeholder{color:#857467}
                   <sc-if value="{{ g.hasImg }}" hint-placeholder-val="{{ true }}"><img ref="{{ g.imgRef }}" alt="" style="width:100%;height:100%;object-fit:contain;display:block"></sc-if>
                   <sc-if value="{{ g.noImg }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="width:100%;height:100%;display:grid;place-items:center;background:#EBDFCB;color:#6A4F35;font-family:'Spectral',Georgia,serif;font-weight:600;font-size:24px">{{ g.inicial }}</div></sc-if>
                 </div>
-                <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px;line-height:1.3">{{ g.name }}</div><div style="font-size:15px;color:#5A4D44">{{ g.priceFmt }}</div></div>
+                <button onClick="{{ g.abrir }}" aria-label="{{ g.lVer }}" style="all:unset;display:block;flex:1;min-width:0;cursor:pointer;text-align:left"><div style="font-weight:600;font-size:15px;line-height:1.3">{{ g.name }}</div><div style="font-size:15px;color:#5A4D44">{{ g.priceFmt }}</div></button>
                 <button onClick="{{ g.add }}" aria-label="{{ g.label }}" style="border:1.5px solid #6A4F35;background:transparent;color:#46331F;font:inherit;font-size:14px;font-weight:600;padding:11px 16px;border-radius:999px;cursor:pointer" style-hover="background:#6A4F35;color:#F4ECDF">Sumar</button>
               </div>
             </sc-for>
@@ -503,6 +529,113 @@ input::placeholder{color:#857467}
       </div>
     </sc-if>
   </aside>
+
+  <sc-if value="{{ fichaAbierta }}" hint-placeholder-val="{{ false }}">
+    <div ref="{{ fichaRef }}" role="dialog" aria-modal="true" aria-labelledby="ficha-titulo" class="ficha-dialog">
+      <button onClick="{{ fichaCerrar }}" aria-label="Cerrar la ficha del producto" style="position:fixed;top:16px;right:16px;z-index:4;width:44px;height:44px;border-radius:50%;border:1px solid rgba(106,79,53,.3);background:#F4ECDF;color:#6A4F35;font-size:22px;cursor:pointer">×</button>
+
+      <sc-if value="{{ fichaNotFound }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:clamp(60px,10vw,120px) 24px;text-align:center;max-width:480px;margin:0 auto">
+          <h2 id="ficha-titulo" tabindex="-1" style="font-family:'Spectral',Georgia,serif;font-weight:600;font-size:28px;margin-bottom:12px;outline:none">No encontramos ese producto</h2>
+          <p style="color:#5A4D44;margin-bottom:24px">Puede que ya no esté disponible. Mirá el catálogo completo.</p>
+          <button onClick="{{ fichaCerrar }}" style="border:0;cursor:pointer;background:#6A4F35;color:#F4ECDF;font:inherit;font-weight:700;padding:16px 28px;border-radius:999px">Ver catálogo</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ fp }}" hint-placeholder-val="{{ false }}">
+        <div class="ficha-grid">
+          <div class="ficha-gal">
+            <div class="ficha-gal-main" onClick="{{ fp.toggleZoom }}" onTouchStart="{{ fp.touchStart }}" onTouchEnd="{{ fp.touchEnd }}" role="button" tabIndex="0" aria-label="{{ fp.zoomLabel }}">
+              <img ref="{{ fp.activaRef }}" alt="{{ fp.activaAlt }}" style="{{ fp.zoomStyle }}">
+              <sc-if value="{{ fp.ilustrativa }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:12px;bottom:12px;background:rgba(12,11,9,.65);color:#F4ECDF;font-size:12px;padding:5px 10px;border-radius:999px;pointer-events:none">Imagen ilustrativa</span></sc-if>
+              <sc-if value="{{ fp.hayVarias }}" hint-placeholder-val="{{ false }}">
+                <button class="ficha-arrow" onClick="{{ fp.prevFoto }}" aria-label="Foto anterior" style="left:10px">‹</button>
+                <button class="ficha-arrow" onClick="{{ fp.nextFoto }}" aria-label="Foto siguiente" style="right:10px">›</button>
+              </sc-if>
+            </div>
+            <sc-if value="{{ fp.hayVarias }}" hint-placeholder-val="{{ false }}">
+              <div class="ficha-thumbs">
+                <sc-for list="{{ fp.thumbs }}" as="t" hint-placeholder-count="0">
+                  <button class="ficha-thumb {{ t.cls }}" onClick="{{ t.ir }}" aria-label="{{ t.lbl }}" aria-current="{{ t.actual }}"><img ref="{{ t.imgRef }}" alt="" style="width:100%;height:100%;object-fit:contain;display:block"></button>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+
+          <div class="ficha-info">
+            <div style="font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#6A4F35;font-weight:600">{{ fp.cat }}</div>
+            <h1 id="ficha-titulo" tabindex="-1" style="font-family:'Spectral',Georgia,serif;font-weight:600;font-size:clamp(28px,4vw,42px);line-height:1.08;margin:0;outline:none">{{ fp.nombre }}</h1>
+
+            <sc-if value="{{ fp.hayOferta }}" hint-placeholder-val="{{ false }}"><div style="background:#EBDFCB;color:#46331F;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600">{{ fp.ofertaTxt }}</div></sc-if>
+
+            <div style="font-size:30px;font-weight:700;color:#6A4F35">{{ fp.precioFmt }}</div>
+            <sc-if value="{{ fp.pocas }}" hint-placeholder-val="{{ false }}"><div style="font-size:15px;font-weight:600;color:#8A3B12">{{ fp.stockTxt }}</div></sc-if>
+            <sc-if value="{{ fp.sinStock }}" hint-placeholder-val="{{ false }}"><div style="font-size:15px;font-weight:600;color:#8A3B12">Sin stock por ahora</div></sc-if>
+
+            <sc-if value="{{ fp.hayDescLarga }}" hint-placeholder-val="{{ true }}"><p style="font-size:16px;line-height:1.6;color:#46331F;margin:0">{{ fp.descLarga }}</p></sc-if>
+
+            <sc-if value="{{ fp.sinPrecio }}" hint-placeholder-val="{{ false }}">
+              <a href="{{ fp.waConsulta }}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;background:#6A4F35;color:#F4ECDF;font:inherit;font-size:17px;font-weight:700;padding:18px;border-radius:999px;text-decoration:none">Consultar por WhatsApp</a>
+            </sc-if>
+            <sc-if value="{{ !fp.sinPrecio }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex;align-items:center;gap:16px">
+                <div style="display:flex;align-items:center;border:1px solid rgba(106,79,53,.4);border-radius:999px">
+                  <button onClick="{{ fp.menos }}" aria-label="Restar cantidad" style="width:46px;height:46px;border:0;border-radius:50%;background:transparent;color:#46331F;font-size:20px;cursor:pointer">−</button>
+                  <span aria-live="polite" style="min-width:28px;text-align:center;font-weight:700;font-size:17px">{{ fp.cantidad }}</span>
+                  <button onClick="{{ fp.mas }}" disabled="{{ fp.tope }}" aria-label="Sumar cantidad" style="width:46px;height:46px;border:0;border-radius:50%;background:transparent;color:#46331F;font-size:20px;cursor:pointer">+</button>
+                </div>
+                <button onClick="{{ fp.agregar }}" disabled="{{ fp.off }}" style="flex:1;border:0;cursor:pointer;background:{{ fp.btnBg }};color:#F4ECDF;font:inherit;font-size:17px;font-weight:700;padding:18px;border-radius:999px">{{ fp.addLabel }}</button>
+              </div>
+              <a href="{{ fp.waProducto }}" target="_blank" rel="noopener" style="text-align:center;font-size:15px;font-weight:600;text-decoration:underline;color:#46331F">Consultar por WhatsApp</a>
+            </sc-if>
+
+            <sc-if value="{{ fp.hayFicha }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top:8px">
+                <h2 style="font-family:'Spectral',Georgia,serif;font-weight:600;font-size:21px;margin:0 0 10px">Ficha técnica</h2>
+                <sc-for list="{{ fp.fichaV }}" as="fc" hint-placeholder-count="0">
+                  <div style="display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid rgba(106,79,53,.18);font-size:15px"><span style="color:#5A4D44">{{ fc.nombre }}</span><span style="font-weight:600;text-align:right">{{ fc.valor }}</span></div>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ fp.hayCuidados }}" hint-placeholder-val="{{ false }}">
+              <div>
+                <h2 style="font-family:'Spectral',Georgia,serif;font-weight:600;font-size:21px;margin:0 0 8px">Cuidados</h2>
+                <p style="font-size:15px;line-height:1.6;color:#46331F;margin:0">{{ fp.cuidados }}</p>
+              </div>
+            </sc-if>
+
+            <div>
+              <h2 style="font-family:'Spectral',Georgia,serif;font-weight:600;font-size:21px;margin:0 0 8px">Envío</h2>
+              <p style="font-size:15px;line-height:1.6;color:#46331F;margin:0">{{ fp.envioTxt }}</p>
+            </div>
+
+            <sc-if value="{{ fp.hayRecs }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top:12px">
+                <h2 style="font-family:'Spectral',Georgia,serif;font-weight:600;font-size:23px;margin:0 0 14px">Completá la ronda</h2>
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px">
+                  <sc-for list="{{ fp.recs }}" as="rc" hint-placeholder-count="0">
+                    <button class="ficha-rec-card" onClick="{{ rc.abrir }}" aria-label="{{ rc.lVer }}">
+                      <div class="ficha-rec-foto">
+                        <sc-if value="{{ rc.hasImg }}" hint-placeholder-val="{{ true }}"><img ref="{{ rc.imgRef }}" alt="" style="width:100%;height:100%;object-fit:contain;display:block"></sc-if>
+                      </div>
+                      <div style="padding:10px"><div style="font-size:14px;font-weight:600;line-height:1.25">{{ rc.nombre }}</div><div style="font-size:14px;color:#5A4D44;margin-top:2px">{{ rc.priceFmt }}</div></div>
+                    </button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+
+        <div class="ficha-bar">
+          <span style="font-size:20px;font-weight:700;color:#6A4F35">{{ fp.precioFmt }}</span>
+          <sc-if value="{{ fp.sinPrecio }}" hint-placeholder-val="{{ false }}"><a href="{{ fp.waConsulta }}" target="_blank" rel="noopener" style="border:0;cursor:pointer;background:#6A4F35;color:#F4ECDF;font:inherit;font-size:15px;font-weight:700;padding:14px 22px;border-radius:999px;text-decoration:none">Consultar</a></sc-if>
+          <sc-if value="{{ !fp.sinPrecio }}" hint-placeholder-val="{{ true }}"><button onClick="{{ fp.agregar }}" disabled="{{ fp.off }}" style="border:0;cursor:pointer;background:{{ fp.btnBg }};color:#F4ECDF;font:inherit;font-size:15px;font-weight:700;padding:14px 22px;border-radius:999px">{{ fp.addLabel }}</button></sc-if>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;whatsappNumber&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;5493516159285&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;autoRotate&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;carouselAutoplay&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
@@ -530,6 +663,34 @@ const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '
 const refImg = url => el => { if (!el) return; if (url) el.src = url; else el.removeAttribute('src'); };
 const refAttr = (name, val) => el => { if (!el) return; if (val != null && val !== '') el.setAttribute(name, val); else el.removeAttribute(name); };
 
+// La foto de la tarjeta clickeada "crece" hasta la ficha con la View
+// Transitions API: si el navegador no la soporta (o el usuario prefiere
+// menos movimiento), el cambio de estado pasa igual, solo que sin esa
+// animación — nunca bloquea la función.
+let _vtEl = null;
+const vtTag = el => { if (_vtEl && _vtEl !== el) _vtEl.style.viewTransitionName = ''; if (el) el.style.viewTransitionName = 'vt-prod-foto'; _vtEl = el; };
+const conTransicion = mutar => {
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { mutar(); return; }
+  try {
+    document.startViewTransition(() => new Promise(res => {
+      mutar();
+      let listo = false; const fin = () => { if (!listo) { listo = true; res(); } };
+      requestAnimationFrame(() => requestAnimationFrame(fin));
+      setTimeout(fin, 300); // red de seguridad: si rAF no llega (pestaña en segundo plano, etc.), igual se resuelve
+    }));
+  } catch (e) { mutar(); }
+};
+const OPUESTAS = { Mates: ['Bombillas', 'Yerbas'], Bombillas: ['Mates', 'Yerbas'], Yerbas: ['Bombillas', 'Mates'] };
+// Primero los recomendados a mano; si no hay, categorías complementarias.
+// Nunca el mismo producto, uno oculto o sin stock.
+function recomendadosPara(p, catalogo) {
+  const candidatos = catalogo.filter(x => x.id !== p.id && x.stock !== 0);
+  const manual = (p.recomendados || []).map(id => candidatos.find(x => x.id === id)).filter(Boolean);
+  if (manual.length) return manual.slice(0, 4);
+  const otras = OPUESTAS[p.cat] || [];
+  return otras.flatMap(cat => candidatos.filter(x => x.cat === cat)).slice(0, 4);
+}
+
 // Diferencia entre dos palabras: cuántas letras hay que cambiar, sumar o sacar
 const distancia = (a, b) => {
   let f = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -547,8 +708,10 @@ const buscar = (lista, nq) => {
 
 class Component extends DCLogic {
   state = { tab: 'Destacados', cart: {}, open: false, added: null, q: '', searchFocus: false, slide: 0, datos: window.Tienda.leer(), paso: 1, errores: {}, quitado: null, pedido: null, promoCerrada: false, menuAbierto: false,
-    cli: { nombre: '', tel: '', entrega: 'envio', direccion: '', localidad: '', provincia: '', nota: '' } };
+    cli: { nombre: '', tel: '', entrega: 'envio', direccion: '', localidad: '', provincia: '', nota: '' },
+    detalleId: new URLSearchParams(location.search).get('producto'), detalleNotFound: false, detalleGal: 0, detalleCant: 1, detalleZoom: false, zoomOrigin: '50% 50%' };
   asideRef = React.createRef();
+  fichaRef = React.createRef();
   canvasRef = React.createRef();
   heroImgRef = React.createRef();
 
@@ -560,6 +723,19 @@ class Component extends DCLogic {
       if (e.key === 'Escape' && !this.state.promoCerrada && (this.state.datos.ofertas || []).some(o => o.activa)) return this.cerrarPromo();
       if (e.key === 'Escape' && !this.state.open && this.state.searchFocus) return this.setState({ searchFocus: false });
       if (e.key === 'Escape' && this.state.menuAbierto) return this.closeMenu();
+      if (this.state.detalleId) {
+        if (e.key === 'Escape') return this.cerrarDetalle();
+        if (e.key === 'ArrowLeft') return this.fotoDetalle(-1);
+        if (e.key === 'ArrowRight') return this.fotoDetalle(1);
+        if (e.key === 'Tab' && this.fichaRef.current) {
+          const f = [...this.fichaRef.current.querySelectorAll('button:not([disabled]),a[href],input,select,textarea')].filter(x => x.offsetParent);
+          if (!f.length) return;
+          const fuera = !this.fichaRef.current.contains(document.activeElement);
+          if (e.shiftKey && (fuera || document.activeElement === f[0])) { e.preventDefault(); f[f.length - 1].focus(); }
+          else if (!e.shiftKey && (fuera || document.activeElement === f[f.length - 1])) { e.preventDefault(); f[0].focus(); }
+        }
+        return;
+      }
       if (!this.state.open) return;
       if (e.key === 'Escape') return this.cerrar();
       if (e.key !== 'Tab' || !this.asideRef.current) return;
@@ -570,6 +746,15 @@ class Component extends DCLogic {
       else if (!e.shiftKey && (fuera || document.activeElement === f[f.length - 1])) { e.preventDefault(); f[0].focus(); }
     };
     document.addEventListener('keydown', this._onKey);
+    this._onPop = () => {
+      const id = new URLSearchParams(location.search).get('producto');
+      if (id) { this.setState({ detalleId: id, detalleGal: 0, detalleCant: 1, detalleZoom: false }); }
+      else if (this.state.detalleId) {
+        this.setState({ detalleId: null });
+        const y = this._scrollDetalle; if (y != null) requestAnimationFrame(() => window.scrollTo(0, y));
+      }
+    };
+    window.addEventListener('popstate', this._onPop);
     this.initReveal();
     this._onScroll = () => { const el = this.heroImgRef.current; const yy = window.scrollY, baja = yy > (this._y || 0); if (Math.abs(yy - (this._y || 0)) > 6) { document.documentElement.toggleAttribute('data-bajando', baja && yy > 300); this._y = yy; } if (el) { const y = window.scrollY; el.style.transform = `translateY(${y * 0.35}px) scale(${1 + y * 0.0002})`; } };
     window.addEventListener('scroll', this._onScroll, { passive: true });
@@ -579,15 +764,56 @@ class Component extends DCLogic {
     const prev = this._prev || {}; this._prev = this.state;
     if (prev.cart !== this.state.cart) { try { localStorage.setItem('companero-de-ronda-cart', JSON.stringify(this.state.cart)); } catch (e) {} }
     if (prev.open !== this.state.open || prev.paso !== this.state.paso) {
-      document.body.style.overflow = this.state.open ? 'hidden' : '';
+      document.body.style.overflow = this.state.open || this.state.detalleId ? 'hidden' : '';
       if (this.state.open) { const t = document.getElementById('carrito-titulo'); t && t.focus({ preventScroll: true }); }
       else if (this._volver && this._volver.focus) this._volver.focus({ preventScroll: true });
+    }
+    if (prev.detalleId !== this.state.detalleId) {
+      document.body.style.overflow = this.state.detalleId || this.state.open ? 'hidden' : '';
+      if (this.state.detalleId) { const t = document.getElementById('ficha-titulo'); t && t.focus({ preventScroll: true }); }
+      else if (this._volverDetalle && this._volverDetalle.isConnected && this._volverDetalle.focus) this._volverDetalle.focus({ preventScroll: true });
     }
   }
   componentWillUnmount() {
     this._desub && this._desub(); document.removeEventListener('keydown', this._onKey); document.body.style.overflow = ''; clearTimeout(this._tq);
     this._cleanup && this._cleanup(); this._io && this._io.disconnect();
     window.removeEventListener('scroll', this._onScroll); clearInterval(this._iv);
+    window.removeEventListener('popstate', this._onPop);
+  }
+
+  abrirDetalle(id, el) {
+    if (id === this.state.detalleId) return;
+    vtTag(el && el.querySelector ? el.querySelector('img') : null);
+    conTransicion(() => {
+      this._volverDetalle = el || document.activeElement;
+      this._scrollDetalle = window.scrollY;
+      history.pushState({ producto: id }, '', '?producto=' + encodeURIComponent(id));
+      this.setState({ detalleId: id, detalleGal: 0, detalleCant: 1, detalleZoom: false, open: false, searchFocus: false, menuAbierto: false });
+    });
+  }
+  cerrarDetalle() {
+    const fueEmpujado = history.state && history.state.producto === this.state.detalleId;
+    if (fueEmpujado) { history.back(); return; }
+    conTransicion(() => { history.replaceState(null, '', location.pathname); this.setState({ detalleId: null }); });
+  }
+  fotoDetalle(d) {
+    const p = this.state.datos.productos.find(x => x.id === this.state.detalleId);
+    const n = p && p.imagenes && p.imagenes.length ? p.imagenes.length : 1;
+    this.setState(s => ({ detalleGal: ((s.detalleGal + d) % n + n) % n, detalleZoom: false }));
+  }
+  irAFoto(i) { this.setState({ detalleGal: i, detalleZoom: false }); }
+  toggleZoomFoto = e => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const ox = ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%', oy = ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%';
+    this.setState(s => ({ detalleZoom: !s.detalleZoom, zoomOrigin: ox + ' ' + oy }));
+  };
+  tocarInicio = e => { this._tx = e.touches[0].clientX; };
+  tocarFin = e => { if (this._tx == null) return; const dx = e.changedTouches[0].clientX - this._tx; if (Math.abs(dx) > 40) this.fotoDetalle(dx > 0 ? -1 : 1); this._tx = null; };
+  cantDetalle(d, tope) { this.setState(s => ({ detalleCant: Math.max(1, Math.min(tope || 99, s.detalleCant + d)) })); }
+  agregarDesdeFicha(id, cant) {
+    this.setQty(id, (this.state.cart[id] || 0) + cant);
+    this.setState({ added: id });
+    clearTimeout(this._t); this._t = setTimeout(() => this.setState({ added: null }), 1400);
   }
 
   go(d) { this.setState(s => ({ slide: (s.slide + d + SLIDES.length) % SLIDES.length })); }
@@ -713,7 +939,7 @@ class Component extends DCLogic {
   tiltLeave = e => { e.currentTarget.style.transform = 'perspective(900px) rotateX(0) rotateY(0)'; };
 
   renderVals() {
-    const { tab, cart, open, added, q, searchFocus, slide, datos, paso, cli, errores, quitado, pedido, promoCerrada, menuAbierto } = this.state;
+    const { tab, cart, open, added, q, searchFocus, slide, datos, paso, cli, errores, quitado, pedido, promoCerrada, menuAbierto, detalleId, detalleGal, detalleCant, detalleZoom, zoomOrigin } = this.state;
     const ofertasActivas = (datos.ofertas || []).filter(o => o.activa);
     const resenas = datos.resenas || [];
     const PRODUCTS = this.prods().map(p => ({ ...p, name: p.nombre, price: p.precio, featured: p.destacado }));
@@ -723,6 +949,7 @@ class Component extends DCLogic {
       imgRef: refImg(p.img), iconoRef: refAttr('d', ICONOS[p.cat] || ICONOS.Mates),
       sinPrecio: p.price == null,
       waConsulta: `https://wa.me/${this.phone()}?text=${encodeURIComponent(`¡Hola! Quería consultar por ${p.name}.`)}`,
+      abrir: e => this.abrirDetalle(p.id, e.currentTarget), lVer: 'Ver ' + p.name,
       add: () => this.add(p.id), off: lleno(p), cursor: lleno(p) ? 'default' : 'pointer',
       addLabel: added === p.id ? 'Agregado ✓' : p.stock === 0 ? 'Sin stock' : lleno(p) ? 'No hay más' : 'Agregar',
       btnBg: added === p.id ? '#3E7A4A' : lleno(p) ? '#6F6055' : '#6A4F35',
@@ -737,7 +964,20 @@ class Component extends DCLogic {
     const phone = this.phone();
     const meta = Number(datos.ajustes.envioGratis) || 0, falta = Math.max(0, meta - total);
     const enCarro = items.map(i => i.p.cat);
-    const sugeridos = items.length ? PRODUCTS.filter(p => !cart[p.id] && p.stock !== 0 && p.price != null && !enCarro.includes(p.cat)).sort((a, b) => b.featured - a.featured || !!b.img - !!a.img).slice(0, 2) : [];
+    // Mismo criterio que "Completá la ronda" en la ficha: primero lo elegido
+    // a mano en algún producto del carrito; si no hay, categorías
+    // complementarias a las que ya están en el carrito (nunca la misma).
+    const sugeridos = (() => {
+      if (!items.length) return [];
+      const candidatos = PRODUCTS.filter(p => !cart[p.id] && p.stock !== 0 && p.price != null);
+      const manual = [];
+      items.forEach(i => (i.p.recomendados || []).forEach(id => { const m = candidatos.find(x => x.id === id); if (m && !manual.includes(m)) manual.push(m); }));
+      if (manual.length) return manual.slice(0, 3);
+      const catsEnCarro = [...new Set(items.map(i => i.p.cat))];
+      const catsObjetivo = new Set();
+      catsEnCarro.forEach(c => (OPUESTAS[c] || []).forEach(x => { if (!catsEnCarro.includes(x)) catsObjetivo.add(x); }));
+      return candidatos.filter(p => catsObjetivo.has(p.cat)).sort((a, b) => b.featured - a.featured || !!b.img - !!a.img).slice(0, 3);
+    })();
     const campo = k => e => { const v = e.target.value; this.setState(s => ({ cli: { ...s.cli, [k]: v }, errores: { ...s.errores, [k]: undefined } })); };
     const opcion = v => ({ elegir: () => this.setState(s => ({ cli: { ...s.cli, entrega: v }, errores: {} })), marcado: cli.entrega === v, borde: cli.entrega === v ? '#6A4F35' : 'rgba(106,79,53,.3)', fondo: cli.entrega === v ? '#EBDFCB' : 'transparent' });
     let waPedido = '#';
@@ -748,7 +988,49 @@ class Component extends DCLogic {
       waPedido = `https://wa.me/${phone}?text=${encodeURIComponent(`¡Hola Compañero de Ronda! Hice el pedido #${pedido.num}:\n\n${lineas}\n\nTotal: ${fmt(pedido.total)}\nNombre: ${c.nombre.trim()}\n${entrega}` + (c.nota.trim() ? `\nNota: ${c.nota.trim()}` : ''))}`;
     }
     const n = SLIDES.length;
+
+    // --- Ficha de producto a pantalla completa ---
+    const detalleProducto = detalleId ? PRODUCTS.find(x => x.id === detalleId) : null;
+    let fp = null;
+    if (detalleProducto) {
+      const p = detalleProducto;
+      const galeria = (p.imagenes && p.imagenes.length) ? p.imagenes : (p.img ? [{ url: p.img, alt: p.name }] : []);
+      const galIdx = Math.min(detalleGal, Math.max(0, galeria.length - 1));
+      const activa = galeria[galIdx];
+      const tope = p.stock == null ? 99 : Math.max(0, p.stock - (cart[p.id] || 0));
+      const offD = p.stock === 0 || tope <= 0;
+      const waTxt = `https://wa.me/${phone}?text=${encodeURIComponent(`¡Hola! Quería consultar por ${p.name}.`)}`;
+      fp = {
+        nombre: p.name, cat: p.cat, precioFmt: fmt(p.price), sinPrecio: p.price == null,
+        pocas: p.stock != null && p.stock > 0 && p.stock <= 3, stockTxt: p.stock === 1 ? 'Queda 1' : 'Quedan ' + p.stock,
+        sinStock: p.stock === 0,
+        hayDescLarga: !!(p.descLarga || p.desc), descLarga: p.descLarga || p.desc,
+        waConsulta: waTxt, waProducto: waTxt,
+        hayOferta: ofertasActivas.length > 0, ofertaTxt: ofertasActivas[0] ? ofertasActivas[0].titulo : '',
+        activaRef: el => { refImg(activa ? activa.url : '')(el); vtTag(el); }, activaAlt: activa ? (activa.alt || p.name) : p.name,
+        ilustrativa: !!p.modelo3d,
+        zoomStyle: `transform-origin:${zoomOrigin};transform:${detalleZoom ? 'scale(2.2)' : 'none'}`,
+        zoomLabel: detalleZoom ? 'Alejar la foto' : 'Acercar la foto',
+        toggleZoom: this.toggleZoomFoto, touchStart: this.tocarInicio, touchEnd: this.tocarFin,
+        hayVarias: galeria.length > 1,
+        prevFoto: () => this.fotoDetalle(-1), nextFoto: () => this.fotoDetalle(1),
+        thumbs: galeria.map((im, i) => ({ imgRef: refImg(im.url), cls: i === galIdx ? 'on' : '', actual: i === galIdx ? 'true' : 'false', ir: () => this.irAFoto(i), lbl: 'Ver foto ' + (i + 1) })),
+        cantidad: detalleCant, menos: () => this.cantDetalle(-1), mas: () => this.cantDetalle(1, tope), tope: detalleCant >= tope,
+        off: offD, btnBg: added === p.id ? '#3E7A4A' : offD ? '#6F6055' : '#6A4F35',
+        addLabel: added === p.id ? 'Agregado ✓' : p.stock === 0 ? 'Sin stock' : offD ? 'No hay más' : 'Agregar al carrito',
+        agregar: () => this.agregarDesdeFicha(p.id, detalleCant),
+        hayFicha: !!(p.ficha && p.ficha.length), fichaV: p.ficha || [],
+        hayCuidados: !!p.cuidados, cuidados: p.cuidados,
+        envioTxt: meta ? `Envío gratis desde ${fmt(meta)}. Si no llegás, lo coordinamos por WhatsApp al confirmar.` : 'Coordinamos el envío por WhatsApp al confirmar el pedido.',
+        hayRecs: false, recs: [],
+      };
+      const recs = recomendadosPara(p, PRODUCTS).map(card);
+      fp.hayRecs = recs.length > 0; fp.recs = recs;
+    }
+
     return {
+      fichaAbierta: !!detalleId, fichaNotFound: !!detalleId && datos.productos.length > 0 && !detalleProducto,
+      fichaCerrar: () => this.cerrarDetalle(), fichaRef: this.fichaRef, fp,
       menuAbierto, toggleMenu: this.toggleMenu, closeMenu: this.closeMenu,
       canvasRef: this.canvasRef, heroImgRef: this.heroImgRef,
       tiltMove: this.tiltMove, tiltLeave: this.tiltLeave,
@@ -780,12 +1062,13 @@ class Component extends DCLogic {
       titulo: paso === 3 ? 'Falta un paso' : paso === 2 && items.length ? 'Tus datos' : 'Tu carrito',
       cartItems: items.map(({ p, qty }) => ({
         name: p.name, qty, img: p.img, hasImg: !!p.img, noImg: !p.img, imgRef: refImg(p.img), inicial: p.cat.slice(0, 1), unidad: fmt(p.price) + ' c/u', varios: qty > 1, subtotalFmt: fmt(p.price * qty),
+        abrir: e => this.abrirDetalle(p.id, e.currentTarget), lVer: 'Ver ' + p.name,
         inc: () => this.setQty(p.id, qty + 1), dec: () => qty > 1 ? this.setQty(p.id, qty - 1) : this.quitar(p.id, qty, p.name), remove: () => this.quitar(p.id, qty, p.name),
         max: p.stock != null && qty >= p.stock, opMas: p.stock != null && qty >= p.stock ? .35 : 1, lInc: 'Sumar uno de ' + p.name, lDec: 'Restar uno de ' + p.name, lQuitar: 'Quitar ' + p.name,
       })),
       hayMeta: meta > 0 && items.length > 0 && paso === 1, metaTxt: falta ? `Te faltan ${fmt(falta)} para el envío gratis` : '¡Tenés envío gratis!', metaW: (meta ? Math.min(100, total / meta * 100) : 0) + '%',
       envioTxt: meta && !falta ? 'Gratis' : 'Lo coordinamos por WhatsApp',
-      haySug: sugeridos.length > 0, sugeridos: sugeridos.map(p => ({ name: p.name, priceFmt: fmt(p.price), img: p.img, hasImg: !!p.img, noImg: !p.img, imgRef: refImg(p.img), inicial: p.cat.slice(0, 1), add: () => this.add(p.id), label: 'Sumar ' + p.name })),
+      haySug: sugeridos.length > 0, sugeridos: sugeridos.map(p => ({ name: p.name, priceFmt: fmt(p.price), img: p.img, hasImg: !!p.img, noImg: !p.img, imgRef: refImg(p.img), inicial: p.cat.slice(0, 1), abrir: e => this.abrirDetalle(p.id, e.currentTarget), lVer: 'Ver ' + p.name, add: () => this.add(p.id), label: 'Sumar ' + p.name })),
       hayQuitado: !!quitado && paso === 1, quitadoTxt: quitado ? 'Quitaste ' + quitado.nombre : '', deshacer: () => { if (quitado) { this.setQty(quitado.id, quitado.qty); this.setState({ quitado: null }); } },
       cli, sNombre: campo('nombre'), sTel: campo('tel'), sDir: campo('direccion'), sLoc: campo('localidad'), sProv: campo('provincia'), sNota: campo('nota'),
       env: opcion('envio'), coord: opcion('coordinar'), esEnvio: cli.entrega === 'envio',
