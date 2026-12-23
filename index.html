@@ -259,6 +259,7 @@ input::placeholder{color:#857467}
         <div onClick="{{ s.focus }}" style="position:absolute;top:0;bottom:0;left:50%;width:min(78%,820px);margin-left:calc(min(78%,820px) / -2);border-radius:28px;overflow:hidden;background:#0C0B09;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .8s,filter .8s;transform:{{ s.transform }};opacity:{{ s.opacity }};z-index:{{ s.z }};filter:{{ s.filter }};cursor:pointer;box-shadow:0 40px 80px -40px rgba(12,11,9,.6)">
           <div class="sl-foto" style="position:absolute;top:0;right:0;bottom:0;width:46%">
             <image-slot id="{{ s.slotId }}" shape="rect" ref="{{ s.srcRef }}" placeholder="{{ s.placeholder }}"></image-slot>
+            <canvas class="mesa-canvas" data-cat="{{ s.cat }}" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0;transition:opacity .5s"></canvas>
           </div>
           <div class="sl-txt" style="position:absolute;left:clamp(24px,4vw,56px);bottom:clamp(24px,4vw,52px);width:calc(54% - clamp(48px,8vw,112px));color:#F4ECDF;pointer-events:none">
             <div class="sl-kicker" style="font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;opacity:.85">{{ s.kicker }}</div>
@@ -1098,6 +1099,51 @@ class Component extends DCLogic {
     };
   }
 }
+</script>
+
+<script>
+(function () {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var cargado = false;
+  function ir() {
+    var s = document.createElement('script');
+    s.src = './assets-3d/mesa-giratoria.js';
+    document.body.appendChild(s);
+  }
+  function cargar() {
+    if (cargado) return; cargado = true;
+    if (window.THREE) return ir();
+    var t = document.createElement('script');
+    t.src = './intro/three-mini.js';
+    t.onload = ir;
+    document.head.appendChild(t);
+  }
+  // El componente se vuelve a renderizar (y reemplaza sus nodos) varias
+  // veces a medida que van llegando los datos de Firestore, así que un
+  // IntersectionObserver atado a una referencia puntual del carrusel
+  // puede quedar huérfano. Se vuelve a buscar el elemento en vivo en
+  // cada chequeo en lugar de guardar una referencia fija.
+  function cerca() {
+    var sec = document.getElementById('carrusel');
+    if (!sec) return false;
+    var r = sec.getBoundingClientRect();
+    return r.top < innerHeight + 600 && r.bottom > -600;
+  }
+  function chequear() {
+    if (!cerca()) return;
+    quitar();
+    cargar();
+  }
+  function quitar() {
+    removeEventListener('scroll', chequear);
+    removeEventListener('resize', chequear);
+    clearInterval(intervalo);
+  }
+  addEventListener('scroll', chequear, { passive: true });
+  addEventListener('resize', chequear);
+  var intervalo = setInterval(chequear, 1000);
+  chequear();
+})();
 </script>
 </body>
 </html>
